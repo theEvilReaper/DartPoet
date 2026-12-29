@@ -2,8 +2,6 @@ package net.theevilreaper.dartpoet.util
 
 import net.theevilreaper.dartpoet.DartModifier
 
-// The documentation from dart says that maximum length of a line is 80
-internal const val MAX_LINE_LENGTH = 80
 internal const val EMPTY_STRING = ""
 internal const val NULL_STRING = "null"
 internal const val NULLABLE_CHAR = "?"

@@ -17,7 +17,6 @@ internal open class ParameterData<T : ParameterBase> internal constructor(
     val optionalAndDefault: List<T>,
     val hasParameters: Boolean,
     val hasAdditionalParameters: Boolean,
-    val hasParametersWithDefaults: Boolean,
 ) {
 
     /**
@@ -45,8 +44,7 @@ internal open class ParameterData<T : ParameterBase> internal constructor(
                 requiredParameters,
                 parametersWithDefaults,
                 parameterContext.hasParameters,
-                parameterContext.hasAdditionalParameters,
-                parametersWithDefaults.isNotEmpty()
+                parameterContext.hasAdditionalParameters
             )
         }
     }

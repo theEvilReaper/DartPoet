@@ -49,22 +49,14 @@ internal fun <T> Collection<T>.emitBlankLineSeparated(
 /**
  * Emits the functions of the set to a [CodeWriter] via [emitBlankLineSeparated].
  * @param codeWriter the writer to emit into
- * @param emitBlock the block that emits a single function
  */
-internal fun Set<FunctionSpec>.emitFunctions(
-    codeWriter: CodeWriter,
-    emitBlock: (FunctionSpec) -> Unit = { it.write(codeWriter) },
-) = emitBlankLineSeparated(codeWriter, emitBlock)
+internal fun Set<FunctionSpec>.emitFunctions(codeWriter: CodeWriter) = emitBlankLineSeparated(codeWriter) { it.write(codeWriter) }
 
 /**
  * Emits the operators of the set to a [CodeWriter] via [emitBlankLineSeparated].
  * @param codeWriter the writer to emit into
- * @param emitBlock the block that emits a single operator
  */
-internal fun Set<DartOperatorSpec>.emitOperators(
-    codeWriter: CodeWriter,
-    emitBlock: (DartOperatorSpec) -> Unit = { it.write(codeWriter) },
-) = emitBlankLineSeparated(codeWriter, emitBlock)
+internal fun Set<DartOperatorSpec>.emitOperators(codeWriter: CodeWriter) = emitBlankLineSeparated(codeWriter) { it.write(codeWriter) }
 
 internal fun Set<AnnotationSpec>.emitAnnotations(
     codeWriter: CodeWriter,
@@ -82,55 +74,37 @@ internal fun Set<AnnotationSpec>.emitAnnotations(
     emit(if (endWithNewLine) NEW_LINE else SPACE)
 }
 
-internal fun Set<ConstructorBase>.emitConstructors(
-    codeWriter: CodeWriter,
-    leadingNewLine: Boolean = false,
-    emitBlock: (ConstructorBase) -> Unit = {
-        if (it is ConstructorSpec) it.write(codeWriter)
-        else if (it is FactorySpec) it.write(codeWriter)
-    },
-) = with(codeWriter) {
+internal fun Set<ConstructorBase>.emitConstructors(codeWriter: CodeWriter) = with(codeWriter) {
     if (isEmpty()) return@with
-    if (leadingNewLine) emit(NEW_LINE)
 
     forEachIndexed { index, constructorBase ->
         if (index > 0) emit(NEW_LINE)
-        emitBlock(constructorBase)
+        when (constructorBase) {
+            is ConstructorSpec -> constructorBase.write(codeWriter)
+            is FactorySpec -> constructorBase.write(codeWriter)
+        }
         emit(NEW_LINE)
     }
 }
 
 internal fun List<ParameterSpec>.emitParameters(
     codeWriter: CodeWriter,
-    forceNewLines: Boolean = false,
-    emitSpace: Boolean = true,
-    emitBlock: (ParameterSpec) -> Unit = { it.write(codeWriter) },
+    emitBlock: (ParameterSpec) -> Unit,
 ) = with(codeWriter) {
     if (isEmpty()) return@with
 
     forEachIndexed { index, parameter ->
-        if (index > 0 && forceNewLines) emit(NEW_LINE)
+        if (index > 0) emit(COMMA_SEPARATOR)
         emitBlock(parameter)
-
-        val hasNext = index < size - 1
-        if (hasNext) {
-            emit(",")
-            if (emitSpace) emit(SPACE)
-        }
     }
 }
 
-internal fun <T : Directive> List<T>.writeImports(
-    writer: CodeWriter,
-    newLineAtBegin: Boolean = true,
-    emitBlock: (T) -> String = { it.asString() },
-) {
+internal fun <T : Directive> List<T>.writeImports(writer: CodeWriter) {
     if (isEmpty()) return
-    if (newLineAtBegin) writer.emit(NEW_LINE)
 
     forEachIndexed { index, import ->
         if (index > 0) writer.emit(NEW_LINE)
-        writer.emit(emitBlock(import))
+        writer.emit(import.asString())
     }
 
     writer.emit(NEW_LINE)
@@ -138,61 +112,37 @@ internal fun <T : Directive> List<T>.writeImports(
 
 /**
  * Emits each element of the collection to a [CodeWriter]. Elements are separated by a single new line.
- * A trailing new line is emitted after the last element by default.
- * Set [alwaysEmitTrailingNewLine] to false to omit it when the collection has a single element and [forceNewLines] is false.
+ * A trailing new line is emitted after the last element.
  * @param codeWriter the writer to emit into
- * @param forceNewLines forces a separating new line even for a single element
- * @param alwaysEmitTrailingNewLine whether the trailing new line is always emitted
  * @param emitBlock the block that emits a single element
  */
 internal fun <T> Collection<T>.emitBlockElements(
     codeWriter: CodeWriter,
-    forceNewLines: Boolean = false,
-    alwaysEmitTrailingNewLine: Boolean = true,
     emitBlock: (T) -> Unit,
 ) = with(codeWriter) {
-    if (isEmpty()) return@with
-    val emitNewLines = size > 1 || forceNewLines
-
-    forEachIndexed { index, element ->
-        if (index > 0 && emitNewLines) emit(NEW_LINE)
-        emitBlock(element)
+    forEach {
+        emitBlock(it)
+        emit(NEW_LINE)
     }
-
-    if (alwaysEmitTrailingNewLine || emitNewLines) emit(NEW_LINE)
 }
 
 /**
  * Emits the constants of the set to a [CodeWriter] via [emitBlockElements].
  * @param codeWriter the writer to emit into
- * @param emitBlock the block that emits a single constant
  */
-internal fun Set<ConstantPropertySpec>.emitConstants(
-    codeWriter: CodeWriter,
-    emitBlock: (ConstantPropertySpec) -> Unit = { it.write(codeWriter) },
-) = emitBlockElements(codeWriter, emitBlock = emitBlock)
+internal fun Set<ConstantPropertySpec>.emitConstants(codeWriter: CodeWriter) = emitBlockElements(codeWriter) { it.write(codeWriter) }
 
 /**
  * Emits the type definitions of the list to a [CodeWriter] via [emitBlockElements].
  * @param codeWriter the writer to emit into
- * @param emitBlock the block that emits a single type definition
  */
-internal fun List<AbstractTypeDef<*>>.emitTypeDefs(
-    codeWriter: CodeWriter,
-    emitBlock: (AbstractTypeDef<*>) -> Unit = { it.write(codeWriter) },
-) = emitBlockElements(codeWriter, emitBlock = emitBlock)
+internal fun List<AbstractTypeDef<*>>.emitTypeDefs(codeWriter: CodeWriter) = emitBlockElements(codeWriter) { it.write(codeWriter) }
 
 /**
  * Emits the properties of the set to a [CodeWriter] via [emitBlockElements].
  * @param codeWriter the writer to emit into
- * @param forceNewLines forces a separating new line even for a single property
- * @param emitBlock the block that emits a single property
  */
-internal fun Set<PropertySpec>.emitProperties(
-    codeWriter: CodeWriter,
-    forceNewLines: Boolean = false,
-    emitBlock: (PropertySpec) -> Unit = { it.write(codeWriter) },
-) = emitBlockElements(codeWriter, forceNewLines, emitBlock = emitBlock)
+internal fun Set<PropertySpec>.emitProperties(codeWriter: CodeWriter) = emitBlockElements(codeWriter) { it.write(codeWriter) }
 
 /**
  * Emits the generic type arguments declaration (e.g. `<T, R extends Object>`) to a [CodeWriter].
