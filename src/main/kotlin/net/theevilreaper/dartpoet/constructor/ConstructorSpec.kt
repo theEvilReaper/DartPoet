@@ -39,8 +39,10 @@ class ConstructorSpec internal constructor(
         }
         if (modifiers.contains(DartModifier.EXTERNAL)) {
             check(initializer.isEmpty()) { "An external constructor can't have an initializer" }
+            check(body.isEmpty()) { "An external constructor can't have a body" }
             check(!modifiers.contains(DartModifier.CONST)) { "An external constructor can't be const" }
         }
+        check(body.isEmpty() || !modifiers.contains(DartModifier.CONST)) { "A const constructor can't have a body" }
     }
 
     /**
