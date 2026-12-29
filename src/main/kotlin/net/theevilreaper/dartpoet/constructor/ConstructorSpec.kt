@@ -28,6 +28,7 @@ class ConstructorSpec internal constructor(
     internal val isNamed = named.orEmpty().trim().isNotEmpty()
     internal val isLambda = builder.lambda
     internal val initializer: CodeBlock = builder.initializer.build()
+    internal val body: CodeBlock = builder.body.build()
     internal val modifiers = builder.modifierData.modifiers.toImmutableSet()
 
     internal val docs = builder.docs.toImmutableList()
@@ -68,6 +69,10 @@ class ConstructorSpec internal constructor(
 
         if (this.initializer.isNotEmpty()) {
             builder.initializer.add(this.initializer)
+        }
+
+        if (this.body.isNotEmpty()) {
+            builder.body.add(this.body)
         }
 
         builder.docs.addAll(this.docs)

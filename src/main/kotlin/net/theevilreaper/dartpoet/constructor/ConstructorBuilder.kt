@@ -25,6 +25,7 @@ class ConstructorBuilder internal constructor(
     internal val parameters: MutableList<ParameterSpec> = mutableListOf()
     internal var lambda: Boolean = false
     internal val initializer: CodeBlock.Builder = CodeBlock.builder()
+    internal val body: CodeBlock.Builder = CodeBlock.builder()
     internal val modifierData: ModifierData = ModifierData().also { it.modifiers(*modifiers) }
     internal val docs: MutableList<CodeBlock> = mutableListOf()
 
@@ -87,6 +88,27 @@ class ConstructorBuilder internal constructor(
      */
     fun addCode(codeBlock: CodeBlock) = apply {
         initializer.add(codeBlock)
+    }
+
+    /**
+     * Add a format string with arguments to the body of the constructor.
+     * The body is written in curly brackets after the parameters or after the initializer if one is set.
+     * @param format the format for the block
+     * @param args the arguments for the format
+     * @since 2.9.0
+     */
+    fun addBody(format: String, vararg args: Any?) = apply {
+        body.add(format, *args)
+    }
+
+    /**
+     * Add a [CodeBlock] to the body of the constructor.
+     * The body is written in curly brackets after the parameters or after the initializer if one is set.
+     * @param codeBlock the block to add
+     * @since 2.9.0
+     */
+    fun addBody(codeBlock: CodeBlock) = apply {
+        body.add(codeBlock)
     }
 
     /**

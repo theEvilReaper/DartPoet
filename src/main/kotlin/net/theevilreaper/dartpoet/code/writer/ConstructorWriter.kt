@@ -50,7 +50,8 @@ internal class ConstructorWriter : Writeable<ConstructorSpec>, DocumentationAppe
         val parameterData: ParameterData<ParameterSpec> = ParameterData.of(spec)
         ParameterHelper.writeParameters(parameterData, writer)
 
-        emitStandardPart(writer, spec.initializer)
+        emitInitializer(writer, spec.initializer)
+        emitBody(writer, spec.body)
     }
 
     /**
@@ -58,15 +59,29 @@ internal class ConstructorWriter : Writeable<ConstructorSpec>, DocumentationAppe
      * @param writer the [CodeWriter] instance to apply to content
      * @param initializer the [CodeBlock] which contains the content
      */
-    private fun emitStandardPart(writer: CodeWriter, initializer: CodeBlock) = when (initializer.isEmpty()) {
-        true -> writer.emit(SEMICOLON)
-        false -> {
-            writer.emitSpace()
-            writer.emit(":")
-            writer.emitSpace()
-            writer.emitCode(initializer, ensureTrailingNewline = false)
+    private fun emitInitializer(writer: CodeWriter, initializer: CodeBlock) {
+        if (initializer.isEmpty()) return
+        writer.emitSpace()
+        writer.emit(":")
+        writer.emitSpace()
+        writer.emitCode(initializer, ensureTrailingNewline = false)
+    }
+
+    /**
+     * Writes the body of the constructor in curly brackets or a semicolon if the constructor has no body.
+     * @param writer the [CodeWriter] instance to apply to content
+     * @param body the [CodeBlock] which contains the statements of the body
+     */
+    private fun emitBody(writer: CodeWriter, body: CodeBlock) {
+        if (body.isEmpty()) {
             writer.emit(SEMICOLON)
+            return
         }
+        writer.emitSpace()
+        writer.emit("$CURLY_OPEN$NEW_LINE")
+        writer.indent()
+        writer.emitCode(body, ensureTrailingNewline = false)
+        writer.unindent()
+        writer.emit("$NEW_LINE$CURLY_CLOSE")
     }
 }
-
