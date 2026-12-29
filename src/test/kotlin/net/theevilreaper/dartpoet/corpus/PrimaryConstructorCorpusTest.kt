@@ -39,7 +39,7 @@ class PrimaryConstructorCorpusTest {
         val clazz = ClassSpec.builder("Box")
             .generic("T")
             .superClass(ClassName("Object"))
-            .primaryConstructor {
+            .primaryConstructor(
                 PrimaryConstructorSpec.named("of")
                     .const()
                     .parameters(
@@ -48,7 +48,7 @@ class PrimaryConstructorCorpusTest {
                         ParameterSpec.named("size", INTEGER).declaring(FINAL).initializer("%L", 1).build(),
                     )
                     .build()
-            }
+            )
             .build()
         clazz.verifyDartOutput(
             "class const Box<T>.of(final T value, {@deprecated required final String label, final int size = 1}) extends Object;"

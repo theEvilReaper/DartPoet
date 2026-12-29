@@ -49,6 +49,12 @@ class PrimaryConstructorSpecTest {
                 PrimaryConstructorSpec.builder().const()
                     .parameter(ParameterSpec.positional("x", INTEGER).declaring(VAR).build()).build()
             },
+            case("A primary constructor can't have parameters with the same name: [x]") {
+                PrimaryConstructorSpec.builder().parameters(FINAL_X, FINAL_X).build()
+            },
+            case("The given name 'a b' is not a valid Dart identifier.") {
+                PrimaryConstructorSpec.named("a b").build()
+            },
             case("A super parameter can't declare a field") {
                 ParameterSpec.positional("x").superParameter().declaring(FINAL).build()
             },
@@ -97,7 +103,7 @@ class PrimaryConstructorSpecTest {
     @ParameterizedTest
     @MethodSource("invalidSpecs", "declaringOutsidePrimaryConstructor")
     fun `test invalid usage throws exception`(block: () -> Any, message: String) {
-        val exception = assertThrows(IllegalStateException::class.java) { block() }
+        val exception = assertThrows(RuntimeException::class.java) { block() }
         assertEquals(message, exception.message)
     }
 
@@ -119,6 +125,12 @@ class PrimaryConstructorSpecTest {
         assertEquals(expected, ClassSpec.builder("Point").primaryConstructor(spec.toBuilder().build()).build().toString())
         val constSpec = PrimaryConstructorSpec.builder().const().parameter(FINAL_X).build().toBuilder().build()
         assertEquals("class const Point(final int x);", ClassSpec.builder("Point").primaryConstructor(constSpec).build().toString())
+    }
+
+    @Test
+    fun `test toString returns the header part of the constructor`() {
+        assertEquals("(final int x)", primary().toString())
+        assertEquals(".of(final int x)", PrimaryConstructorSpec.named("of").parameter(FINAL_X).build().toString())
     }
 
     @Test
