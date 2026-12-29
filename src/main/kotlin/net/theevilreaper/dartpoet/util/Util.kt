@@ -18,13 +18,17 @@
  */
 package net.theevilreaper.dartpoet.util
 
-import java.util.Collections
-
+/**
+ * Creates a copy of the collection which can't be modified, not even from Java.
+ */
 internal fun <T> Collection<T>.toImmutableList(): List<T> =
-    Collections.unmodifiableList(ArrayList(this))
+    buildList(size) { addAll(this@toImmutableList) }
 
+/**
+ * Creates a copy of the collection which can't be modified, not even from Java. The order of the elements is kept.
+ */
 internal fun <T> Collection<T>.toImmutableSet(): Set<T> =
-    Collections.unmodifiableSet(LinkedHashSet(this))
+    buildSet(size) { addAll(this@toImmutableSet) }
 
 internal fun <T> T.isOneOf(t1: T, t2: T, t3: T? = null, t4: T? = null, t5: T? = null, t6: T? = null) =
     this == t1 || this == t2 || this == t3 || this == t4 || this == t5 || this == t6
