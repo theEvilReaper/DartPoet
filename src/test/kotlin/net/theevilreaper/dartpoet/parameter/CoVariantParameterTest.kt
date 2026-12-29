@@ -30,7 +30,7 @@ class CoVariantParameterTest {
             .build()
 
         assertThat(method.toString()).isEqualTo("""
-            abstract void print(covariant String param);
+            void print(covariant String param);
         """.trimIndent())
     }
 }
