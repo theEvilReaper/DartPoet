@@ -10,7 +10,6 @@ import net.theevilreaper.dartpoet.util.EMPTY_STRING
 import net.theevilreaper.dartpoet.util.NEW_LINE
 import net.theevilreaper.dartpoet.util.ROUND_CLOSE
 import net.theevilreaper.dartpoet.util.ROUND_OPEN
-import net.theevilreaper.dartpoet.util.toImmutableList
 
 /**
  * The [AnnotationWriter] is responsible for writing the data from an [AnnotationSpec] into valid code for dart code.
@@ -59,7 +58,7 @@ internal class AnnotationWriter {
         memberSeparator: String,
         memberSuffix: String,
     ): CodeBlock {
-        return spec.content.toImmutableList()
+        return spec.content
             .map { if (inline) it.replaceAll("[⇥|⇤]", EMPTY_STRING) else it }
             .joinToCode(separator = memberSeparator, suffix = memberSuffix)
     }

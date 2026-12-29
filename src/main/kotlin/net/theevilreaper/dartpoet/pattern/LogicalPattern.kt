@@ -1,7 +1,5 @@
 package net.theevilreaper.dartpoet.pattern
 
-import net.theevilreaper.dartpoet.util.toImmutableList
-
 /**
  * A [LogicalPattern] combines [patterns] with a logical-or (`||`) or logical-and (`&&`) operator.
  * Nested patterns which bind looser than the operator are wrapped in parentheses.
@@ -19,7 +17,7 @@ class LogicalPattern internal constructor(
         AND("&&", LOGICAL_AND_PRECEDENCE),
     }
 
-    private val patternList = patterns.toImmutableList()
+    private val patternList = patterns.toList()
 
     init {
         require(patternList.size >= 2) { "A logical pattern needs at least two patterns" }

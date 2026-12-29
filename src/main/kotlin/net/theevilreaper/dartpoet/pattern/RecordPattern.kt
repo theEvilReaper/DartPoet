@@ -1,7 +1,5 @@
 package net.theevilreaper.dartpoet.pattern
 
-import net.theevilreaper.dartpoet.util.toImmutableList
-
 /**
  * A [RecordPattern] destructures a Dart record by its positional and/or named fields.
  *
@@ -13,7 +11,7 @@ class RecordPattern internal constructor(
     internal val named: Map<String, Pattern>,
 ) : Pattern() {
 
-    private val positionalList = positional.toImmutableList()
+    private val positionalList = positional.toList()
     private val namedFields = named.toMap()
 
     override val subPatterns: List<Pattern> get() = positionalList + namedFields.values
