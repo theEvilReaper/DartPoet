@@ -12,10 +12,7 @@ import net.theevilreaper.dartpoet.meta.SpecMethods
 import net.theevilreaper.dartpoet.operator.DartOperatorSpec
 import net.theevilreaper.dartpoet.property.PropertySpec
 import net.theevilreaper.dartpoet.property.consts.ConstantPropertySpec
-import net.theevilreaper.dartpoet.type.ClassName
 import net.theevilreaper.dartpoet.type.TypeName
-import net.theevilreaper.dartpoet.type.TypeVariableName
-import net.theevilreaper.dartpoet.type.asClassName
 import net.theevilreaper.dartpoet.type.asTypeName
 import java.lang.reflect.Type
 import kotlin.reflect.KClass
@@ -103,36 +100,8 @@ class EnumBuilder internal constructor(
         this.interfaces += interfaces.map { it.asTypeName() }
     }
 
-    override fun genericCast(typeName: TypeName) = apply {
-        this.genericCasts += typeName
-    }
-
     override fun genericCasts(vararg typeNames: TypeName) = apply {
         this.genericCasts += typeNames
-    }
-
-    override fun generic(name: String) = apply {
-        this.genericCasts += TypeVariableName(name)
-    }
-
-    override fun generic(type: ClassName) = apply {
-        this.genericCasts += type
-    }
-
-    override fun generic(type: Type) = apply {
-        this.genericCasts += type.asTypeName()
-    }
-
-    override fun generic(type: KClass<*>) = apply {
-        this.genericCasts += type.asClassName()
-    }
-
-    override fun generic(type: Class<*>) = apply {
-        this.genericCasts += type.asClassName()
-    }
-
-    override fun generic(name: String, bound: TypeName) = apply {
-        this.genericCasts += TypeVariableName(name, bound)
     }
 
     fun property(property: PropertySpec) = apply {
