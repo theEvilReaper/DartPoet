@@ -55,7 +55,7 @@ internal class FactoryWriter : InitializerAppender<FactorySpec>, DocumentationAp
      */
     private fun emitAnnotations(spec: FactorySpec, codeWriter: CodeWriter) {
         if (spec.annotations.isEmpty()) return
-        spec.annotations.emitAnnotations(codeWriter)
+        spec.annotations.emitAnnotations(codeWriter, inLineAnnotations = false)
     }
 
     /**

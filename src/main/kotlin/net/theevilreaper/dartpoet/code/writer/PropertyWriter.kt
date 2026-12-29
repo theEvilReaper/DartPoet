@@ -22,7 +22,7 @@ internal class PropertyWriter : Writeable<PropertySpec>, DocumentationAppender,
      */
     override fun write(spec: PropertySpec, writer: CodeWriter) {
         emitDocumentation(spec.docs, writer)
-        spec.annotations.emitAnnotations(writer) { it.write(writer, inline = false) }
+        spec.annotations.emitAnnotations(writer, inLineAnnotations = false) { it.write(writer, inline = false) }
 
         val modifierString = StringHelper.createModifierString(spec.modifiers)
         writer.emit(modifierString)

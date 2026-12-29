@@ -33,7 +33,7 @@ internal class FunctionWriter : Writeable<FunctionSpec>, DocumentationAppender {
     override fun write(spec: FunctionSpec, writer: CodeWriter) {
         emitDocumentation(spec.docs, writer)
 
-        spec.annotation.emitAnnotations(codeWriter = writer)
+        spec.annotation.emitAnnotations(writer, inLineAnnotations = false)
 
         if (spec.hasMethodAccessorType) {
             this.writeMethodAccessorDefinition(spec, writer)

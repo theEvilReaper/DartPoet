@@ -16,7 +16,7 @@ internal class OperatorWriter : Writeable<DartOperatorSpec>, DocumentationAppend
         writer: CodeWriter
     ) {
         emitDocumentation(spec.docs, writer)
-        spec.annotations.emitAnnotations(codeWriter = writer)
+        spec.annotations.emitAnnotations(writer, inLineAnnotations = false)
 
         writer.emitCode("%T", spec.returnType)
         writer.emitSpace()
