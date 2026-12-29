@@ -13,6 +13,9 @@ import net.theevilreaper.dartpoet.property.PropertySpec
 import net.theevilreaper.dartpoet.property.consts.ConstantPropertySpec
 import net.theevilreaper.dartpoet.type.TypeName
 import net.theevilreaper.dartpoet.type.TypeVariableName
+import net.theevilreaper.dartpoet.util.SEMICOLON
+import net.theevilreaper.dartpoet.util.CURLY_OPEN
+import net.theevilreaper.dartpoet.util.CURLY_CLOSE
 import net.theevilreaper.dartpoet.util.COMMA_SEPARATOR
 import net.theevilreaper.dartpoet.util.GREATER_THAN_SIGN
 import net.theevilreaper.dartpoet.util.LESS_THAN_SIGN
@@ -192,36 +195,59 @@ internal fun Set<PropertySpec>.emitProperties(
 ) = emitBlockElements(codeWriter, forceNewLines, emitBlock = emitBlock)
 
 /**
- * Emits the generic type arguments declaration (e.g. `<T, R extends Object>`) to a [CodeWriter]
- * followed by a space, or a single space if [generics] is empty.
+ * Emits the generic type arguments declaration (e.g. `<T, R extends Object>`) to a [CodeWriter].
+ * Nothing is emitted if [generics] is empty.
  * @param generics the generic type names to emit
  */
 internal fun CodeWriter.emitGenericTypeArguments(generics: Collection<TypeName>) {
-    if (generics.isEmpty()) {
-        emitSpace()
-    } else {
-        val joinedGenerics = StringHelper.concatData(
-            generics,
-            prefix = LESS_THAN_SIGN,
-            separator = COMMA_SEPARATOR,
-            postfix = GREATER_THAN_SIGN
-        ) { TypeVariableName.renderDeclaration(it) }
-        emitCode("%L", joinedGenerics)
-        emitSpace()
-    }
+    if (generics.isEmpty()) return
+    val joinedGenerics = StringHelper.concatData(
+        generics,
+        prefix = LESS_THAN_SIGN,
+        separator = COMMA_SEPARATOR,
+        postfix = GREATER_THAN_SIGN
+    ) { TypeVariableName.renderDeclaration(it) }
+    emitCode("%L", joinedGenerics)
 }
 
 /**
- * Emits a clause keyword followed by comma-separated type names and a trailing space if [types] is not empty
- * (e.g. `implements A, B ` or `with C, D ` or `on E, F `).
+ * Emits a clause keyword followed by comma-separated type names with a leading space if [types] is not empty
+ * (e.g. ` implements A, B` or ` with C, D` or ` on E, F`).
  * @param keyword the clause keyword ("implements", "with", "on")
  * @param types the type names to emit
  */
 internal fun CodeWriter.emitTypeClause(keyword: String, types: Collection<TypeName>) {
     if (types.isEmpty()) return
+    emitSpace()
     emitCode("%L", keyword)
     emitSpace()
     val joinedTypes = StringHelper.concatData(types, separator = COMMA_SEPARATOR) { it.toString() }
     emitCode("%L", joinedTypes)
+}
+
+/**
+ * Emits the part of a constructor which follows the parameters. This is the initializer list, if there is one,
+ * and then either the body in curly brackets or a semicolon.
+ * @param initializer the content of the initializer list
+ * @param body the statements of the body
+ */
+internal fun CodeWriter.emitConstructorCode(initializer: CodeBlock, body: CodeBlock) {
+    if (initializer.isNotEmpty()) {
+        emitSpace()
+        emit(":")
+        emitSpace()
+        emitCode(initializer, ensureTrailingNewline = false)
+    }
+
+    if (body.isEmpty()) {
+        emit(SEMICOLON)
+        return
+    }
+
     emitSpace()
+    emit("$CURLY_OPEN$NEW_LINE")
+    indent()
+    emitCode(body, ensureTrailingNewline = false)
+    unindent()
+    emit("$NEW_LINE$CURLY_CLOSE")
 }

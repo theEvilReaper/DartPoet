@@ -14,7 +14,8 @@ Some newer language features are not yet directly supported by the API, but they
 `CodeBlock` class.
 
 Generated code uses Dart's null-safety features and requires Dart `3.0` or newer. Some newer constructs need a
-more recent SDK. Extension Types require Dart `3.3+`, and private named parameters require Dart `3.12+`.
+more recent SDK. Extension Types require Dart `3.3+`, private named parameters require Dart `3.12+`, and primary
+constructors require Dart `3.13+`.
 
 The generated code uses blank lines the same way as `dart format`. Long lines may be wrapped differently, so run
 `dart format` on the generated files if you need the exact output of the formatter.
@@ -22,8 +23,9 @@ The generated code uses blank lines the same way as `dart format`. Long lines ma
 > [!NOTE]
 > **Roadmap & Dart 3 Support:**  
 > Most Dart 3.0+ features are now natively supported, including Record Types, Extension Types, the combined
-> `mixin class` declaration, Dart 3.12's private named parameters and pattern matching. Patterns can be used in
-> `switch` statements and expressions, `if`-case statements, pattern declarations and assignments, and `for`-in loops.
+> `mixin class` declaration, Dart 3.12's private named parameters, primary constructors for classes and pattern
+> matching. Patterns can be used in `switch` statements and expressions, `if`-case statements, pattern declarations and
+> assignments, and `for`-in loops.
 
 > [!WARNING]
 >

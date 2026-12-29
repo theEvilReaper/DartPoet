@@ -25,6 +25,18 @@ internal object ParameterChecker {
     }
 
     /**
+     * Checks that none of the given parameters declares a field.
+     * Dart only allows declaring parameters in a primary constructor.
+     * @param parameters the parameters to check
+     */
+    fun checkNoDeclaringParameters(parameters: List<ParameterSpec>) {
+        val declaring = parameters.filter { it.declaration != null }.map { it.name }
+        check(declaring.isEmpty()) {
+            "Only a primary constructor can have declaring parameters, but got: $declaring"
+        }
+    }
+
+    /**
      * Checks if the given parameters are valid for a function.
      * @param parameters the parameters to check
      */

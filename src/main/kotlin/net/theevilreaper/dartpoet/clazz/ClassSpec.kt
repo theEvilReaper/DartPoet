@@ -10,6 +10,8 @@ import net.theevilreaper.dartpoet.code.buildCodeString
 import net.theevilreaper.dartpoet.code.writer.ClassWriter
 import net.theevilreaper.dartpoet.enum.EnumEntrySpec
 import net.theevilreaper.dartpoet.constructor.ConstructorBase
+import net.theevilreaper.dartpoet.constructor.primary.PrimaryConstructorChecker
+import net.theevilreaper.dartpoet.constructor.primary.PrimaryConstructorSpec
 import net.theevilreaper.dartpoet.function.FunctionSpec
 import net.theevilreaper.dartpoet.function.typedef.AbstractTypeDef
 import net.theevilreaper.dartpoet.operator.DartOperatorSpec
@@ -43,6 +45,7 @@ class ClassSpec internal constructor(
     internal val isMixinClass: Boolean = builder.classMetaData.modifiers.contains(DartModifier.MIXIN) && (builder.classType == ClassType.CLASS || builder.classType == ClassType.ABSTRACT)
     internal val isAnonymous: Boolean = builder.name == null && builder.classType == ClassType.CLASS
     internal val superClass: TypeName? = builder.superClass
+    internal val primaryConstructor: PrimaryConstructorSpec? = builder.primaryConstructor
     internal val mixins: List<TypeName> = builder.mixins.toImmutableList()
     internal val interfaces: List<TypeName> = builder.interfaces.toImmutableList()
     internal val onTypes: List<TypeName> = builder.onTypes.toImmutableList()
@@ -59,7 +62,7 @@ class ClassSpec internal constructor(
      * Returns true when the class has no content to generate.
      */
     internal val hasNoContent: Boolean
-        get() = functions.isEmpty() && properties.isEmpty() && constructors.isEmpty() && constantStack.isEmpty() && enumPropertyStack.isEmpty() && operators.isEmpty() && typeDefs.isEmpty()
+        get() = functions.isEmpty() && properties.isEmpty() && constructors.isEmpty() && constantStack.isEmpty() && enumPropertyStack.isEmpty() && operators.isEmpty() && typeDefs.isEmpty() && primaryConstructor?.hasCode != true
 
     init {
         if (isEnum) {
@@ -130,6 +133,16 @@ class ClassSpec internal constructor(
             "An anonymous class can't have documentation"
         }
 
+        if (primaryConstructor != null) {
+            check(!isAnonymous && (classType == ClassType.CLASS || classType == ClassType.ABSTRACT)) {
+                "Only a class can have a primary constructor"
+            }
+            check(!isMixinClass || (!primaryConstructor.hasParameters && !primaryConstructor.hasCode)) {
+                "The primary constructor of a mixin class can't have parameters or code"
+            }
+            PrimaryConstructorChecker.check(primaryConstructor, constructors, properties)
+        }
+
         if (classType == ClassType.CLASS || classType == ClassType.ABSTRACT) {
             val exclusiveModifiers = modifiers.intersect(EXCLUSIVE_CLASS_MODIFIERS)
             check(exclusiveModifiers.size <= 1) {
@@ -178,6 +191,7 @@ class ClassSpec internal constructor(
         classBuilder.constantStack.addAll(constantStack)
         classBuilder.typedefs.addAll(typeDefs)
         classBuilder.superClass = superClass
+        classBuilder.primaryConstructor = primaryConstructor
         classBuilder.mixins.addAll(mixins)
         classBuilder.interfaces.addAll(interfaces)
         classBuilder.onTypes.addAll(onTypes)

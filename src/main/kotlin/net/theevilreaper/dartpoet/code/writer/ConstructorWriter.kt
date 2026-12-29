@@ -1,15 +1,14 @@
 package net.theevilreaper.dartpoet.code.writer
 
 import net.theevilreaper.dartpoet.DartModifier
-import net.theevilreaper.dartpoet.code.CodeBlock
 import net.theevilreaper.dartpoet.code.CodeWriter
 import net.theevilreaper.dartpoet.code.DocumentationAppender
 import net.theevilreaper.dartpoet.code.Writeable
 import net.theevilreaper.dartpoet.code.emitAnnotations
+import net.theevilreaper.dartpoet.code.emitConstructorCode
 import net.theevilreaper.dartpoet.constructor.ConstructorSpec
 import net.theevilreaper.dartpoet.parameter.ParameterSpec
 import net.theevilreaper.dartpoet.util.*
-import net.theevilreaper.dartpoet.util.SEMICOLON
 import net.theevilreaper.dartpoet.util.parameter.ParameterData
 
 /**
@@ -52,38 +51,6 @@ internal class ConstructorWriter : Writeable<ConstructorSpec>, DocumentationAppe
         val parameterData: ParameterData<ParameterSpec> = ParameterData.of(spec)
         ParameterHelper.writeParameters(parameterData, writer)
 
-        emitInitializer(writer, spec.initializer)
-        emitBody(writer, spec.body)
-    }
-
-    /**
-     * Writes the initializer [CodeBlock] with the formating of the standard layout in Dart.
-     * @param writer the [CodeWriter] instance to apply to content
-     * @param initializer the [CodeBlock] which contains the content
-     */
-    private fun emitInitializer(writer: CodeWriter, initializer: CodeBlock) {
-        if (initializer.isEmpty()) return
-        writer.emitSpace()
-        writer.emit(":")
-        writer.emitSpace()
-        writer.emitCode(initializer, ensureTrailingNewline = false)
-    }
-
-    /**
-     * Writes the body of the constructor in curly brackets or a semicolon if the constructor has no body.
-     * @param writer the [CodeWriter] instance to apply to content
-     * @param body the [CodeBlock] which contains the statements of the body
-     */
-    private fun emitBody(writer: CodeWriter, body: CodeBlock) {
-        if (body.isEmpty()) {
-            writer.emit(SEMICOLON)
-            return
-        }
-        writer.emitSpace()
-        writer.emit("$CURLY_OPEN$NEW_LINE")
-        writer.indent()
-        writer.emitCode(body, ensureTrailingNewline = false)
-        writer.unindent()
-        writer.emit("$NEW_LINE$CURLY_CLOSE")
+        writer.emitConstructorCode(spec.initializer, spec.body)
     }
 }

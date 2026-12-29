@@ -21,6 +21,7 @@ class FunctionTypeDefSpec(
     internal val returnType: TypeName = builder.returnType
 
     init {
+        ParameterChecker.checkNoDeclaringParameters(parameters)
         ParameterChecker.checkOptionalParameters(parametersWithDefaults)
     }
 

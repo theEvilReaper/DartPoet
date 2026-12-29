@@ -1,6 +1,7 @@
 package net.theevilreaper.dartpoet.code
 
 import net.theevilreaper.dartpoet.constructor.ConstructorBase
+import net.theevilreaper.dartpoet.constructor.primary.PrimaryConstructorSpec
 import net.theevilreaper.dartpoet.enum.EnumEntrySpec
 import net.theevilreaper.dartpoet.function.FunctionSpec
 import net.theevilreaper.dartpoet.function.typedef.AbstractTypeDef
@@ -11,6 +12,7 @@ import net.theevilreaper.dartpoet.util.CURLY_CLOSE
 import net.theevilreaper.dartpoet.util.CURLY_OPEN
 import net.theevilreaper.dartpoet.util.NEW_LINE
 import net.theevilreaper.dartpoet.util.SEMICOLON
+import net.theevilreaper.dartpoet.util.SPACE
 
 /**
  * Emits the `{ ... }` body which is shared by classes, enums, mixins and extension types.
@@ -18,6 +20,7 @@ import net.theevilreaper.dartpoet.util.SEMICOLON
  * @param constants the constants to emit
  * @param typeDefs the type definitions to emit
  * @param properties the properties to emit
+ * @param primaryConstructor the primary constructor whose initializer list and body are emitted
  * @param constructors the constructors to emit
  * @param functions the functions to emit
  * @param operators the operators to emit
@@ -28,12 +31,14 @@ internal fun CodeWriter.emitTypeBody(
     constants: Set<ConstantPropertySpec>,
     typeDefs: List<AbstractTypeDef<*>> = emptyList(),
     properties: Set<PropertySpec>,
+    primaryConstructor: PrimaryConstructorSpec? = null,
     constructors: Set<ConstructorBase> = emptySet(),
     functions: Set<FunctionSpec>,
     operators: Set<DartOperatorSpec>,
     endsWithNewLine: Boolean,
     emitLeadingContent: () -> Unit = {},
 ) {
+    emitSpace()
     emit("$CURLY_OPEN$NEW_LINE")
     emit(NEW_LINE)
     indent()
@@ -48,6 +53,12 @@ internal fun CodeWriter.emitTypeBody(
 
     properties.emitProperties(this)
     if (properties.isNotEmpty()) emit(NEW_LINE)
+
+    if (primaryConstructor?.hasCode == true) {
+        primaryConstructor.writeCode(this)
+        emit(NEW_LINE)
+        emit(NEW_LINE)
+    }
 
     constructors.emitConstructors(this)
     if (constructors.isNotEmpty()) emit(NEW_LINE)
@@ -69,9 +80,10 @@ internal fun CodeWriter.emitTypeBody(
 /**
  * Emits an empty `{}` body for a type without any members.
  * @param endsWithNewLine whether a new line is emitted after the body
+ * @param useSemicolon whether a semicolon is written instead, which is allowed since Dart 3.13
  */
-internal fun CodeWriter.emitEmptyTypeBody(endsWithNewLine: Boolean) {
-    emit("$CURLY_OPEN$CURLY_CLOSE")
+internal fun CodeWriter.emitEmptyTypeBody(endsWithNewLine: Boolean, useSemicolon: Boolean = false) {
+    emit(if (useSemicolon) SEMICOLON else "$SPACE$CURLY_OPEN$CURLY_CLOSE")
     if (endsWithNewLine) emit(NEW_LINE)
 }
 

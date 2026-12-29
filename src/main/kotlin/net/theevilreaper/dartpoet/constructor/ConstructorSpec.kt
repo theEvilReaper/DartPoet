@@ -8,6 +8,7 @@ import net.theevilreaper.dartpoet.code.buildCodeString
 import net.theevilreaper.dartpoet.code.writer.ConstructorWriter
 import net.theevilreaper.dartpoet.util.toImmutableList
 import net.theevilreaper.dartpoet.util.toImmutableSet
+import net.theevilreaper.dartpoet.parameter.ParameterChecker
 import net.theevilreaper.dartpoet.parameter.ParameterContext
 import net.theevilreaper.dartpoet.parameter.ParameterSpec
 
@@ -35,6 +36,7 @@ class ConstructorSpec internal constructor(
     internal val docs = builder.docs.toImmutableList()
 
     init {
+        ParameterChecker.checkNoDeclaringParameters(parameters)
         check(!isLambda) {
             "A generative constructor can't use the arrow syntax. Use a factory constructor instead"
         }

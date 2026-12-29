@@ -36,10 +36,11 @@ internal class ClassWriter : Writeable<ClassSpec>, DocumentationAppender {
         writeClassHeader(spec, writer)
 
         writeGenericArguments(spec, writer)
+        spec.primaryConstructor?.writeHeader(writer)
         writeInheritance(spec, writer)
 
         if (spec.hasNoContent) {
-            writer.emitEmptyTypeBody(spec.endsWithNewLine)
+            writer.emitEmptyTypeBody(spec.endsWithNewLine, useSemicolon = spec.primaryConstructor != null)
             return
         }
 
@@ -56,6 +57,7 @@ internal class ClassWriter : Writeable<ClassSpec>, DocumentationAppender {
         constants = spec.constantStack,
         typeDefs = spec.typeDefs,
         properties = spec.properties,
+        primaryConstructor = spec.primaryConstructor,
         constructors = spec.constructors,
         functions = spec.functions,
         operators = spec.operators,
@@ -111,6 +113,10 @@ internal class ClassWriter : Writeable<ClassSpec>, DocumentationAppender {
 
         writer.emitCode("%L", headerPrefix)
         writer.emitSpace()
+        if (spec.primaryConstructor?.isConst == true) {
+            writer.emit(CONST.identifier)
+            writer.emitSpace()
+        }
         writer.emit(StringHelper.ensureVariableNameWithPrivateModifier(spec.name, spec.modifiers.contains(PRIVATE)))
     }
 
@@ -122,10 +128,10 @@ internal class ClassWriter : Writeable<ClassSpec>, DocumentationAppender {
      */
     private fun writeInheritance(spec: ClassSpec, writer: CodeWriter) {
         if (spec.superClass != null) {
+            writer.emitSpace()
             writer.emitCode("%L", "extends")
             writer.emitSpace()
             writer.emitCode("%T", spec.superClass)
-            writer.emitSpace()
         }
         writer.emitTypeClause("with", spec.mixins)
         writer.emitTypeClause("on", spec.onTypes)

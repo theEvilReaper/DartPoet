@@ -30,6 +30,7 @@ class FunctionTypeName internal constructor(
 ) : TypeName(isNullable), ParameterContext<ParameterSpec> by ParameterContext(parameters) {
 
     init {
+        ParameterChecker.checkNoDeclaringParameters(parameters)
         ParameterChecker.checkOptionalParameters(parametersWithDefaults)
     }
 

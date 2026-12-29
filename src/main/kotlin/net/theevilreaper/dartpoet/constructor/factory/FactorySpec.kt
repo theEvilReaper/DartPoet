@@ -10,6 +10,7 @@ import net.theevilreaper.dartpoet.constructor.ConstructorBase
 import net.theevilreaper.dartpoet.constructor.ConstructorDelegation
 import net.theevilreaper.dartpoet.parameter.AbstractParameterContext
 import net.theevilreaper.dartpoet.parameter.ParameterContext
+import net.theevilreaper.dartpoet.parameter.ParameterChecker
 import net.theevilreaper.dartpoet.parameter.ParameterSpec
 import net.theevilreaper.dartpoet.parameter.ParameterType
 import net.theevilreaper.dartpoet.type.ClassName
@@ -42,6 +43,7 @@ class FactorySpec(
      * Performs some checks on the spec object.
      */
     init {
+        ParameterChecker.checkNoDeclaringParameters(parameters)
         check(initializerBlock.isNotEmpty()) { "The initializer block must not be empty" }
     }
 

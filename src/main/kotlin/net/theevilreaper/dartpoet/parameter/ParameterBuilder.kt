@@ -29,6 +29,7 @@ class ParameterBuilder internal constructor(
     internal var nullable: Boolean = false
     internal var coVariant: Boolean = false
     internal var isSuperParameter: Boolean = false
+    internal var declaration: ParameterDeclaration? = null
     internal var initializer: CodeBlock? = null
 
     /**
@@ -76,6 +77,17 @@ class ParameterBuilder internal constructor(
      */
     fun superParameter(superParameter: Boolean = true) = apply {
         this.isSuperParameter = superParameter
+    }
+
+    /**
+     * Marks the parameter as declaring, so it also declares a field with the same name in the class.
+     * This is only allowed for the parameters of a primary constructor and requires Dart 3.13 or newer.
+     * @param declaration the kind of the field
+     * @return the given instance of an [ParameterBuilder]
+     * @since 2.9.0
+     */
+    fun declaring(declaration: ParameterDeclaration) = apply {
+        this.declaration = declaration
     }
 
     /**
