@@ -18,6 +18,8 @@ import net.theevilreaper.dartpoet.operator.DartOperatorSpec
 import net.theevilreaper.dartpoet.property.PropertySpec
 import net.theevilreaper.dartpoet.spec.TypeSpec
 import net.theevilreaper.dartpoet.type.TypeName
+import net.theevilreaper.dartpoet.util.checkNoDuplicateOperators
+import net.theevilreaper.dartpoet.util.checkNoDuplicates
 import net.theevilreaper.dartpoet.util.toImmutableList
 import net.theevilreaper.dartpoet.util.toImmutableSet
 import net.theevilreaper.dartpoet.util.EXCLUSIVE_CLASS_MODIFIERS
@@ -94,17 +96,9 @@ class ClassSpec internal constructor(
             "Dart's 'on' clause is only allowed on a mixin declaration"
         }
 
-        check(mixins.size == mixins.distinct().size) {
-            "Duplicate mixin type(s) found: ${mixins.groupingBy { it }.eachCount().filterValues { it > 1 }.keys}"
-        }
-
-        check(interfaces.size == interfaces.distinct().size) {
-            "Duplicate interface type(s) found: ${interfaces.groupingBy { it }.eachCount().filterValues { it > 1 }.keys}"
-        }
-
-        check(operators.size == operators.distinctBy { it.operator }.size) {
-            "Duplicate operator(s) found: ${operators.groupingBy { it.operator }.eachCount().filterValues { it > 1 }.map { it.key.symbol }}"
-        }
+        mixins.checkNoDuplicates("mixin type(s)")
+        interfaces.checkNoDuplicates("interface type(s)")
+        operators.checkNoDuplicateOperators()
 
         check(!isAnonymous || operators.isEmpty()) {
             "An anonymous class can't declare operators"
