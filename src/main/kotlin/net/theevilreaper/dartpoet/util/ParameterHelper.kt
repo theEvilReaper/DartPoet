@@ -63,7 +63,6 @@ internal object ParameterHelper {
         codeWriter.emit("(")
         data.positionalParameters.emitParameters(
             codeWriter,
-            forceNewLines = false,
             emitBlock = parameterEmitBlock(codeWriter, writeInitializers)
         )
 
@@ -79,7 +78,6 @@ internal object ParameterHelper {
             codeWriter.emit("[")
             data.optionalAndDefault.emitParameters(
                 codeWriter,
-                forceNewLines = false,
                 emitBlock = parameterEmitBlock(codeWriter, writeInitializers)
             )
             codeWriter.emit("]")
@@ -142,7 +140,6 @@ internal object ParameterHelper {
 
         parameters.emitParameters(
             codeWriter,
-            forceNewLines = false,
             emitBlock = parameterEmitBlock(codeWriter, writeInitializers)
         )
         if (trailingComma) {

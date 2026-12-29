@@ -16,6 +16,8 @@ import net.theevilreaper.dartpoet.property.PropertySpec
 import net.theevilreaper.dartpoet.property.consts.ConstantPropertySpec
 import net.theevilreaper.dartpoet.spec.TypeSpec
 import net.theevilreaper.dartpoet.type.TypeName
+import net.theevilreaper.dartpoet.util.checkNoDuplicateOperators
+import net.theevilreaper.dartpoet.util.checkNoDuplicates
 import net.theevilreaper.dartpoet.util.toImmutableList
 import net.theevilreaper.dartpoet.util.toImmutableSet
 
@@ -52,9 +54,7 @@ class EnumSpec internal constructor(
         check(name.isNotBlank() && !name.contains(" ")) { "The enum name can not be empty or contain whitespaces" }
         check(entries.isNotEmpty()) { "An enum requires at least one enum entry" }
 
-        check(entries.size == entries.distinctBy { it.name }.size) {
-            "Duplicate enum entry name(s) found: ${entries.groupingBy { it.name }.eachCount().filterValues { it > 1 }.keys}"
-        }
+        entries.map { it.name }.checkNoDuplicates("enum entry name(s)")
 
         val invalidModifiers = modifiers.filter { it != DartModifier.PUBLIC && it != DartModifier.PRIVATE }
         check(invalidModifiers.isEmpty()) {
@@ -74,17 +74,9 @@ class EnumSpec internal constructor(
             }
         }
 
-        check(mixins.size == mixins.distinct().size) {
-            "Duplicate mixin type(s) found: ${mixins.groupingBy { it }.eachCount().filterValues { it > 1 }.keys}"
-        }
-
-        check(interfaces.size == interfaces.distinct().size) {
-            "Duplicate interface type(s) found: ${interfaces.groupingBy { it }.eachCount().filterValues { it > 1 }.keys}"
-        }
-
-        check(operators.size == operators.distinctBy { it.operator }.size) {
-            "Duplicate operator(s) found: ${operators.groupingBy { it.operator }.eachCount().filterValues { it > 1 }.map { it.key.symbol }}"
-        }
+        mixins.checkNoDuplicates("mixin type(s)")
+        interfaces.checkNoDuplicates("interface type(s)")
+        operators.checkNoDuplicateOperators()
     }
 
     /**

@@ -12,6 +12,7 @@ import net.theevilreaper.dartpoet.type.ClassName
 import net.theevilreaper.dartpoet.type.TypeName
 import net.theevilreaper.dartpoet.type.TypeVariableName
 import net.theevilreaper.dartpoet.type.asTypeName
+import net.theevilreaper.dartpoet.util.checkNoDuplicateOperators
 import net.theevilreaper.dartpoet.util.COMMA_SEPARATOR
 import net.theevilreaper.dartpoet.util.EMPTY_STRING
 import net.theevilreaper.dartpoet.util.toImmutableList
@@ -76,9 +77,7 @@ class ExtensionSpec internal constructor(
             }
         }
 
-        check(operators.size == operators.distinctBy { it.operator }.size) {
-            "Duplicate operator(s) found: ${operators.groupingBy { it.operator }.eachCount().filterValues { it > 1 }.map { it.key.symbol }}"
-        }
+        operators.checkNoDuplicateOperators()
     }
 
     /**

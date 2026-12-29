@@ -15,6 +15,8 @@ import net.theevilreaper.dartpoet.property.PropertySpec
 import net.theevilreaper.dartpoet.property.consts.ConstantPropertySpec
 import net.theevilreaper.dartpoet.spec.TypeSpec
 import net.theevilreaper.dartpoet.type.TypeName
+import net.theevilreaper.dartpoet.util.checkNoDuplicateOperators
+import net.theevilreaper.dartpoet.util.checkNoDuplicates
 import net.theevilreaper.dartpoet.util.toImmutableList
 import net.theevilreaper.dartpoet.util.toImmutableSet
 
@@ -81,13 +83,8 @@ class ExtensionTypeSpec internal constructor(
             "The representation parameter of an extension type can't be a super parameter"
         }
 
-        check(interfaces.size == interfaces.distinct().size) {
-            "Duplicate interface type(s) found: ${interfaces.groupingBy { it }.eachCount().filterValues { it > 1 }.keys}"
-        }
-
-        check(operators.size == operators.distinctBy { it.operator }.size) {
-            "Duplicate operator(s) found: ${operators.groupingBy { it.operator }.eachCount().filterValues { it > 1 }.map { it.key.symbol }}"
-        }
+        interfaces.checkNoDuplicates("interface type(s)")
+        operators.checkNoDuplicateOperators()
 
         check(properties.all { DartModifier.STATIC in it.modifiers }) {
             "An extension type can't have instance properties, only static properties are allowed"

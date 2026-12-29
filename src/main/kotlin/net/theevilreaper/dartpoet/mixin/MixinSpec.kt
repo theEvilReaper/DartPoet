@@ -13,6 +13,8 @@ import net.theevilreaper.dartpoet.property.PropertySpec
 import net.theevilreaper.dartpoet.property.consts.ConstantPropertySpec
 import net.theevilreaper.dartpoet.spec.TypeSpec
 import net.theevilreaper.dartpoet.type.TypeName
+import net.theevilreaper.dartpoet.util.checkNoDuplicateOperators
+import net.theevilreaper.dartpoet.util.checkNoDuplicates
 import net.theevilreaper.dartpoet.util.toImmutableList
 import net.theevilreaper.dartpoet.util.toImmutableSet
 
@@ -48,9 +50,9 @@ class MixinSpec internal constructor(
         check(name.isNotBlank() && !name.contains(" ")) { "The mixin name can not be empty or contain whitespaces" }
         val invalidModifiers = modifiers.filter { it != DartModifier.PUBLIC && it != DartModifier.PRIVATE && it != DartModifier.BASE }
         check(invalidModifiers.isEmpty()) { "A mixin can only have the 'base' modifier, but got: $invalidModifiers" }
-        check(onTypes.size == onTypes.distinct().size) { "Duplicate 'on' type(s) found: ${onTypes.groupingBy { it }.eachCount().filterValues { it > 1 }.keys}" }
-        check(interfaces.size == interfaces.distinct().size) { "Duplicate interface type(s) found: ${interfaces.groupingBy { it }.eachCount().filterValues { it > 1 }.keys}" }
-        check(operators.size == operators.distinctBy { it.operator }.size) { "Duplicate operator(s) found: ${operators.groupingBy { it.operator }.eachCount().filterValues { it > 1 }.map { it.key.symbol }}" }
+        onTypes.checkNoDuplicates("'on' type(s)")
+        interfaces.checkNoDuplicates("interface type(s)")
+        operators.checkNoDuplicateOperators()
     }
 
     override fun write(codeWriter: CodeWriter) {

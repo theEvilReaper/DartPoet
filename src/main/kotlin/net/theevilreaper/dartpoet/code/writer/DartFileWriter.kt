@@ -66,7 +66,7 @@ internal class DartFileWriter : Writeable<DartFile>, DocumentationAppender {
      */
     private fun emitDirectives(codeWriter: CodeWriter, directives: List<Directive>) {
         if (directives.isEmpty()) return
-        directives.writeImports(codeWriter, newLineAtBegin = false)
+        directives.writeImports(codeWriter)
         codeWriter.emit(NEW_LINE)
     }
 
