@@ -1,10 +1,14 @@
 package net.theevilreaper.dartpoet.code.writer
 
 import net.theevilreaper.dartpoet.DartModifier
+import net.theevilreaper.dartpoet.clazz.ClassSpec
 import net.theevilreaper.dartpoet.code.CodeBlock
 import net.theevilreaper.dartpoet.constructor.ConstructorSpec
+import net.theevilreaper.dartpoet.function.FunctionSpec
 import net.theevilreaper.dartpoet.parameter.ParameterSpec
+import net.theevilreaper.dartpoet.type.VOID
 import net.theevilreaper.dartpoet.verify.GENERATED_SOURCE
+import net.theevilreaper.dartpoet.verify.verifyDartOutput
 import net.theevilreaper.dartpoet.verify.verifyDartOutputIn
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
@@ -220,5 +224,64 @@ class ConstructorWriterTest {
             .modifier(DartModifier.EXTERNAL)
             .build()
         constructor.verifyDartOutputIn(POINT, "external Point.origin();")
+    }
+
+    @Test
+    fun `test constructor with a body`() {
+        val constructor = ConstructorSpec.builder("Car")
+            .parameter(ParameterSpec.positional("maker").build())
+            .addBody("print(%L);\n", "maker")
+            .addBody(CodeBlock.of("hasABS = true;"))
+            .build()
+        constructor.verifyDartOutputIn(
+            CAR,
+            """
+            Car(this.maker) {
+              print(maker);
+              hasABS = true;
+            }
+            """.trimIndent()
+        )
+    }
+
+    @Test
+    fun `test named constructor with an initializer and a body`() {
+        val constructor = ConstructorSpec.named("Car", "withoutABS")
+            .parameter(ParameterSpec.positional("maker").build())
+            .addCode("hasABS = false")
+            .addBody("print(maker);")
+            .build()
+        constructor.verifyDartOutputIn(
+            CAR,
+            """
+            Car.withoutABS(this.maker) : hasABS = false {
+              print(maker);
+            }
+            """.trimIndent()
+        )
+    }
+
+    @Test
+    fun `test class with a function after a constructor with a body`() {
+        val clazz = ClassSpec.builder("Greeter")
+            .constructor(ConstructorSpec.builder("Greeter").addBody("greet();").build())
+            .constructor(ConstructorSpec.named("Greeter", "silent").build())
+            .function(FunctionSpec.builder("greet").returns(VOID).addCode("print('Hello');").build())
+            .build()
+        clazz.verifyDartOutput(
+            """
+            class Greeter {
+              Greeter() {
+                greet();
+              }
+
+              Greeter.silent();
+
+              void greet() {
+                print('Hello');
+              }
+            }
+            """.trimIndent()
+        )
     }
 }

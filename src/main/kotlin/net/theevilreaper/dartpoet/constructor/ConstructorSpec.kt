@@ -28,6 +28,7 @@ class ConstructorSpec internal constructor(
     internal val isNamed = named.orEmpty().trim().isNotEmpty()
     internal val isLambda = builder.lambda
     internal val initializer: CodeBlock = builder.initializer.build()
+    internal val body: CodeBlock = builder.body.build()
     internal val modifiers = builder.modifierData.modifiers.toImmutableSet()
 
     internal val docs = builder.docs.toImmutableList()
@@ -38,8 +39,10 @@ class ConstructorSpec internal constructor(
         }
         if (modifiers.contains(DartModifier.EXTERNAL)) {
             check(initializer.isEmpty()) { "An external constructor can't have an initializer" }
+            check(body.isEmpty()) { "An external constructor can't have a body" }
             check(!modifiers.contains(DartModifier.CONST)) { "An external constructor can't be const" }
         }
+        check(body.isEmpty() || !modifiers.contains(DartModifier.CONST)) { "A const constructor can't have a body" }
     }
 
     /**
@@ -68,6 +71,10 @@ class ConstructorSpec internal constructor(
 
         if (this.initializer.isNotEmpty()) {
             builder.initializer.add(this.initializer)
+        }
+
+        if (this.body.isNotEmpty()) {
+            builder.body.add(this.body)
         }
 
         builder.docs.addAll(this.docs)
