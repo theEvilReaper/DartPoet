@@ -1,3 +1,5 @@
+@file:Suppress("DEPRECATION")
+
 package net.theevilreaper.dartpoet.classTypes
 
 import net.theevilreaper.dartpoet.DartFile
