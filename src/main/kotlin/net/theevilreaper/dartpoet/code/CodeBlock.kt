@@ -84,56 +84,6 @@ class CodeBlock private constructor(
     fun isNotEmpty(): Boolean = !isEmpty()
 
     /**
-     * Returns a code block with `prefix` stripped off, or null if this code block doesn't start with
-     * `prefix`.
-     *
-     * This is a pretty basic implementation that might not cover cases like mismatched whitespace. We
-     * could offer something more lenient if necessary.
-     */
-    internal fun withoutPrefix(prefix: CodeBlock): CodeBlock? {
-        if (formatParts.size < prefix.formatParts.size) return null
-        if (args.size < prefix.args.size) return null
-
-        var prefixArgCount = 0
-        var firstFormatPart: String? = null
-
-        // Walk through the formatParts of prefix to confirm that it's a of this.
-        prefix.formatParts.forEachIndexed { index, formatPart ->
-            if (formatParts[index] != formatPart) {
-                // We've found a format part that doesn't match. If this is the very last format part check
-                // for a string prefix match. If that doesn't match, we're done.
-                if (index == prefix.formatParts.size - 1 && formatParts[index].startsWith(formatPart)) {
-                    firstFormatPart = formatParts[index].substring(formatPart.length)
-                } else {
-                    return null
-                }
-            }
-
-            // If the matching format part has an argument, check that too.
-            if (formatPart.startsWith("%") && !formatPart[1].isMultiCharNoArgPlaceholder) {
-                if (args[prefixArgCount] != prefix.args[prefixArgCount]) {
-                    return null // Argument doesn't match.
-                }
-                prefixArgCount++
-            }
-        }
-
-        // We found a prefix. Prepare the suffix as a result.
-        val resultFormatParts = ArrayList<String>()
-        firstFormatPart?.let { resultFormatParts.add(it) }
-        for (i in prefix.formatParts.size..<formatParts.size) {
-            resultFormatParts.add(formatParts[i])
-        }
-
-        val resultArgs = ArrayList<Any?>()
-        for (i in prefix.args.size..<args.size) {
-            resultArgs.add(args[i])
-        }
-
-        return CodeBlock(resultFormatParts, resultArgs)
-    }
-
-    /**
      * Returns a copy of the code block without leading and trailing no-arg placeholders
      * (`⇥`, `⇤`, `«`, `»`).
      */
@@ -162,8 +112,6 @@ class CodeBlock private constructor(
      */
     internal fun replaceAll(oldValue: String, newValue: String) =
         CodeBlock(formatParts.map { it.replace(oldValue, newValue) }, args)
-
-    internal fun hasStatements() = formatParts.any { "«" in it }
 
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
