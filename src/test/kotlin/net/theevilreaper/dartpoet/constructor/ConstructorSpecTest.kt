@@ -1,6 +1,8 @@
 package net.theevilreaper.dartpoet.constructor
 
 import net.theevilreaper.dartpoet.DartModifier
+import net.theevilreaper.dartpoet.type.DEPRECATED
+import net.theevilreaper.dartpoet.type.PRAGMA
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
@@ -113,5 +115,22 @@ class ConstructorSpecTest {
                 .build()
         }
         assertEquals("A const constructor can't have a body", exception.message)
+    }
+
+    @Test
+    fun `test spec to builder conversation keeps the annotations`() {
+        val constructorSpec = ConstructorSpec.builder("TestModel")
+            .annotations(DEPRECATED, PRAGMA)
+            .build()
+        val rebuiltSpec = constructorSpec.toBuilder().build()
+        assertEquals("@deprecated\n@pragma\nTestModel();", rebuiltSpec.toString())
+    }
+
+    @Test
+    fun `test annotation changes after build don't affect the spec`() {
+        val builder = ConstructorSpec.builder("TestModel").annotation(DEPRECATED)
+        val constructorSpec = builder.build()
+        builder.annotation(PRAGMA)
+        assertEquals("@deprecated\nTestModel();", constructorSpec.toString())
     }
 }
