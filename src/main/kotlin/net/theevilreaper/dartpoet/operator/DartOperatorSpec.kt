@@ -6,6 +6,7 @@ import net.theevilreaper.dartpoet.code.CodeWriter
 import net.theevilreaper.dartpoet.code.WriterHelper
 import net.theevilreaper.dartpoet.code.buildCodeString
 import net.theevilreaper.dartpoet.function.FunctionType
+import net.theevilreaper.dartpoet.parameter.ParameterChecker
 import net.theevilreaper.dartpoet.parameter.ParameterSpec
 import net.theevilreaper.dartpoet.parameter.ParameterType
 import net.theevilreaper.dartpoet.type.TypeName
@@ -35,6 +36,7 @@ class DartOperatorSpec internal constructor(
     internal val hasParameters: Boolean = parameters.isNotEmpty()
 
     init {
+        ParameterChecker.checkNoDeclaringParameters(parameters)
         val requiredParameterCount = when (val op = operator) {
             is UnaryOperator -> 0
             is BinaryOperator -> 1

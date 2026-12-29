@@ -36,6 +36,7 @@ class ParameterSpec internal constructor(
     internal val annotations = builder.annotationData.annotations.toImmutableSet()
     internal val coVariant = builder.coVariant
     internal val isSuperParameter = builder.isSuperParameter
+    internal val declaration: ParameterDeclaration? = builder.declaration
     override val hasInitializer = initializer != null && initializer.isNotEmpty()
     internal val hasNoTypeName: Boolean = builder.typeName == null
 
@@ -45,6 +46,8 @@ class ParameterSpec internal constructor(
      */
     init {
         check(name.trim().isNotEmpty()) { "The name of a parameter can't be empty" }
+        check(!isSuperParameter || declaration == null) { "A super parameter can't declare a field" }
+        check(!coVariant || declaration != ParameterDeclaration.FINAL) { "A final parameter can't be covariant" }
         check(!isSuperParameter || typeName == null) { "A super parameter can't have an explicit typeName" }
     }
 
@@ -75,6 +78,7 @@ class ParameterSpec internal constructor(
         builder.named = isNamed
         builder.nullable = isNullable
         builder.superParameter(isSuperParameter)
+        builder.declaration = declaration
         builder.annotations(*this.annotations.toTypedArray())
         builder.initializer = initializer
         builder.coVariant = coVariant

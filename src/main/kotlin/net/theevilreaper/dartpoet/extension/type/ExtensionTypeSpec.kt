@@ -8,6 +8,7 @@ import net.theevilreaper.dartpoet.code.WriterHelper
 import net.theevilreaper.dartpoet.code.buildCodeString
 import net.theevilreaper.dartpoet.function.FunctionSpec
 import net.theevilreaper.dartpoet.operator.DartOperatorSpec
+import net.theevilreaper.dartpoet.parameter.ParameterChecker
 import net.theevilreaper.dartpoet.parameter.ParameterSpec
 import net.theevilreaper.dartpoet.parameter.ParameterType
 import net.theevilreaper.dartpoet.property.PropertySpec
@@ -50,6 +51,7 @@ class ExtensionTypeSpec internal constructor(
         get() = properties.isEmpty() && functions.isEmpty() && operators.isEmpty() && constants.isEmpty()
 
     init {
+        ParameterChecker.checkNoDeclaringParameters(listOf(representationParameter))
         check(name.isNotBlank() && !name.contains(" ")) { "The extension type name can not be empty or contain whitespaces" }
 
         if (constructorName != null) {

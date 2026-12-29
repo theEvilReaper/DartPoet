@@ -43,12 +43,17 @@ internal class ParameterWriter : Writeable<ParameterSpec>, InitializerAppender<P
             writer.emitSpace()
         }
 
+        if (spec.declaration != null) {
+            writer.emit(spec.declaration.keyword)
+            writer.emitSpace()
+        }
+
         if (spec.typeName != null) {
             writer.emitCode("%T", spec.typeName)
         }
         val emitNullable = if (spec.isNullable && spec.typeName != null) "?·" else if (spec.typeName != null) "·" else EMPTY_STRING
         writer.emit(emitNullable)
-        if (spec.hasNoTypeName) {
+        if (spec.hasNoTypeName && spec.declaration == null) {
             writer.emit(if (spec.isSuperParameter) "super." else "this.")
         }
         writer.emit(spec.name)
