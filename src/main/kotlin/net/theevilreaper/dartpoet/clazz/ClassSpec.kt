@@ -38,17 +38,15 @@ class ClassSpec internal constructor(
     internal val modifiers: Set<DartModifier> = builder.classMetaData.modifiers.toImmutableSet()
     internal val annotations: Set<AnnotationSpec> = builder.classMetaData.annotations.toImmutableSet()
     internal val endsWithNewLine: Boolean = builder.endWithNewLine
-    // TODO(v3.0): Remove ClassType, isEnum, isMixin, and legacy enum/mixin properties once deprecated APIs are removed
+    // TODO(v3.0): Remove ClassType, isEnum, ClassBuilder.on and legacy enum properties once deprecated APIs are removed
     internal val isEnum: Boolean = builder.classType == ClassType.ENUM
     internal val isAbstract: Boolean = builder.classType == ClassType.ABSTRACT
-    internal val isMixin: Boolean = builder.classType == ClassType.MIXIN
     internal val isMixinClass: Boolean = builder.classMetaData.modifiers.contains(DartModifier.MIXIN) && (builder.classType == ClassType.CLASS || builder.classType == ClassType.ABSTRACT)
     internal val isAnonymous: Boolean = builder.name == null && builder.classType == ClassType.CLASS
     internal val superClass: TypeName? = builder.superClass
     internal val primaryConstructor: PrimaryConstructorSpec? = builder.primaryConstructor
     internal val mixins: List<TypeName> = builder.mixins.toImmutableList()
     internal val interfaces: List<TypeName> = builder.interfaces.toImmutableList()
-    internal val onTypes: List<TypeName> = builder.onTypes.toImmutableList()
     internal val typeDefs: List<AbstractTypeDef<*>> = builder.typedefs.toImmutableList()
     internal val functions: Set<FunctionSpec> = builder.functionStack.toImmutableSet()
     internal val operators: Set<DartOperatorSpec> = builder.operatorStack.toImmutableSet()
@@ -79,19 +77,6 @@ class ClassSpec internal constructor(
             }
         }
 
-        if (isMixin) {
-            check(superClass == null) {
-                "A mixin declaration can't extend a class in Dart"
-            }
-            check(mixins.isEmpty()) {
-                "A mixin declaration can't use Dart's 'with' clause"
-            }
-            val invalidMixinModifiers = modifiers.intersect(setOf(DartModifier.INTERFACE, DartModifier.FINAL, DartModifier.SEALED))
-            check(invalidMixinModifiers.isEmpty()) {
-                "A mixin can only have the 'base' modifier, but got: $invalidMixinModifiers"
-            }
-        }
-
         if (isMixinClass) {
             check(superClass == null) {
                 "A mixin class can't extend a class in Dart"
@@ -105,16 +90,12 @@ class ClassSpec internal constructor(
             }
         }
 
-        check(isMixin || onTypes.isEmpty()) {
+        check(builder.onTypes.isEmpty()) {
             "Dart's 'on' clause is only allowed on a mixin declaration"
         }
 
         check(mixins.size == mixins.distinct().size) {
             "Duplicate mixin type(s) found: ${mixins.groupingBy { it }.eachCount().filterValues { it > 1 }.keys}"
-        }
-
-        check(onTypes.size == onTypes.distinct().size) {
-            "Duplicate 'on' type(s) found: ${onTypes.groupingBy { it }.eachCount().filterValues { it > 1 }.keys}"
         }
 
         check(interfaces.size == interfaces.distinct().size) {
@@ -194,7 +175,6 @@ class ClassSpec internal constructor(
         classBuilder.primaryConstructor = primaryConstructor
         classBuilder.mixins.addAll(mixins)
         classBuilder.interfaces.addAll(interfaces)
-        classBuilder.onTypes.addAll(onTypes)
         classBuilder.genericCasts.addAll(genericCasts)
         classBuilder.docs.addAll(docs)
         return classBuilder

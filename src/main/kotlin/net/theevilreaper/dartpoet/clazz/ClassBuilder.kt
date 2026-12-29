@@ -209,30 +209,33 @@ class ClassBuilder internal constructor(
 
     /**
      * Add one or more superclass constraints to a mixin via Dart's `on` clause.
-     * Only valid for a mixin declaration.
+     * A class can't have an `on` clause, so the build of the class always fails.
      * @param onTypes the constraint types to add
      * @return the given instance of an [ClassBuilder]
      */
+    @Deprecated("A class can't have an 'on' clause. Use MixinSpec.builder(name) with on(vararg) instead")
     fun on(vararg onTypes: TypeName) = apply {
         this.onTypes += onTypes
     }
 
     /**
      * Add one or more superclass constraints to a mixin via Dart's `on` clause.
-     * Only valid for a mixin declaration.
+     * A class can't have an `on` clause, so the build of the class always fails.
      * @param onTypes the constraint types to add
      * @return the given instance of an [ClassBuilder]
      */
+    @Deprecated("A class can't have an 'on' clause. Use MixinSpec.builder(name) with on(vararg) instead")
     fun on(vararg onTypes: Type) = apply {
         this.onTypes += onTypes.map { it.asTypeName() }
     }
 
     /**
      * Add one or more superclass constraints to a mixin via Dart's `on` clause.
-     * Only valid for a mixin declaration.
+     * A class can't have an `on` clause, so the build of the class always fails.
      * @param onTypes the constraint types to add
      * @return the given instance of an [ClassBuilder]
      */
+    @Deprecated("A class can't have an 'on' clause. Use MixinSpec.builder(name) with on(vararg) instead")
     fun on(vararg onTypes: KClass<*>) = apply {
         this.onTypes += onTypes.map { it.asTypeName() }
     }
