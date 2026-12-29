@@ -2,11 +2,13 @@ package net.theevilreaper.dartpoet.constructor.primary
 
 import net.theevilreaper.dartpoet.code.CodeBlock
 import net.theevilreaper.dartpoet.code.CodeWriter
+import net.theevilreaper.dartpoet.code.buildCodeString
 import net.theevilreaper.dartpoet.code.emitConstructorCode
 import net.theevilreaper.dartpoet.parameter.ParameterContext
 import net.theevilreaper.dartpoet.parameter.ParameterDeclaration
 import net.theevilreaper.dartpoet.parameter.ParameterSpec
 import net.theevilreaper.dartpoet.util.ParameterHelper
+import net.theevilreaper.dartpoet.util.escapeIfNecessary
 import net.theevilreaper.dartpoet.util.parameter.ParameterData
 
 /**
@@ -31,7 +33,11 @@ class PrimaryConstructorSpec internal constructor(
     internal val hasCode: Boolean = initializer.isNotEmpty() || body.isNotEmpty()
 
     init {
-        check(named == null || named.isNotBlank()) { "The name of a primary constructor can't be empty" }
+        named?.escapeIfNecessary()
+        val duplicates = parameters.groupBy { it.name }.filterValues { it.size > 1 }.keys
+        check(duplicates.isEmpty()) {
+            "A primary constructor can't have parameters with the same name: $duplicates"
+        }
         if (isConst) {
             check(body.isEmpty()) { "A const primary constructor can't have a body" }
             val varParameters = parameters.filter { it.declaration == ParameterDeclaration.VAR }.map { it.name }
@@ -61,6 +67,12 @@ class PrimaryConstructorSpec internal constructor(
         writer.emit("this")
         writer.emitConstructorCode(initializer, body)
     }
+
+    /**
+     * Returns the part of the constructor which is written in the class header.
+     * @return the name and the parameters as string
+     */
+    override fun toString() = buildCodeString { writeHeader(this) }
 
     /**
      * Creates a new [PrimaryConstructorBuilder] with the data from the spec.
