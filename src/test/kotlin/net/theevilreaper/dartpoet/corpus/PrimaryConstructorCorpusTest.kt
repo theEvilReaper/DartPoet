@@ -3,6 +3,9 @@ package net.theevilreaper.dartpoet.corpus
 import net.theevilreaper.dartpoet.clazz.ClassSpec
 import net.theevilreaper.dartpoet.constructor.ConstructorSpec
 import net.theevilreaper.dartpoet.constructor.primary.PrimaryConstructorSpec
+import net.theevilreaper.dartpoet.enum.EnumEntrySpec
+import net.theevilreaper.dartpoet.enum.EnumSpec
+import net.theevilreaper.dartpoet.enum.parameter.EnumParameterSpec
 import net.theevilreaper.dartpoet.function.FunctionSpec
 import net.theevilreaper.dartpoet.parameter.ParameterDeclaration.FINAL
 import net.theevilreaper.dartpoet.parameter.ParameterDeclaration.VAR
@@ -18,7 +21,7 @@ import net.theevilreaper.dartpoet.verify.verifyDartOutputIn
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
 
-@DisplayName("Test classes with a primary constructor")
+@DisplayName("Test classes and enums with a primary constructor")
 class PrimaryConstructorCorpusTest {
 
     @Test
@@ -118,6 +121,63 @@ class PrimaryConstructorCorpusTest {
             """
             class Dog(super.name, final int age) extends Animal {
               this : assert(age >= 0);
+            }
+            """.trimIndent()
+        )
+    }
+
+    @Test
+    fun `test enum with a primary constructor`() {
+        val enum = EnumSpec.builder("Color")
+            .entry(EnumEntrySpec.builder("red").parameter(EnumParameterSpec.positional("%L", 1)).build())
+            .entry(EnumEntrySpec.builder("blue").parameter(EnumParameterSpec.positional("%L", 2)).build())
+            .primaryConstructor(
+                PrimaryConstructorSpec.builder()
+                    .parameter(ParameterSpec.positional("hex", INTEGER).declaring(FINAL).build())
+                    .build()
+            )
+            .build()
+        enum.verifyDartOutput(
+            """
+            enum Color(final int hex) {
+              red(1),
+              blue(2)
+            }
+            """.trimIndent()
+        )
+    }
+
+    @Test
+    fun `test generic enum with initializer, optional parameter and other members`() {
+        val enum = EnumSpec.builder("Size")
+            .generic("T")
+            .implements(ClassName("Sized"))
+            .entry(EnumEntrySpec.builder("small").build())
+            .entry(EnumEntrySpec.builder("big").parameter(EnumParameterSpec.positional("%L", 2)).build())
+            .primaryConstructor(
+                PrimaryConstructorSpec.builder()
+                    .parameter(ParameterSpec.optional("width", INTEGER).declaring(FINAL).initializer("%L", 1).build())
+                    .addCode("assert(width > 0)")
+                    .build()
+            )
+            .function(FunctionSpec.builder("log").returns(VOID).addCode("print(width);").build())
+            .build()
+        enum.verifyDartOutputIn(
+            """
+            |abstract interface class Sized {}
+            |
+            |$GENERATED_SOURCE
+            """.trimMargin(),
+            """
+            enum Size<T>([final int width = 1]) implements Sized {
+              small,
+              big(2);
+
+              this : assert(width > 0);
+
+              void log() {
+                print(width);
+              }
             }
             """.trimIndent()
         )
