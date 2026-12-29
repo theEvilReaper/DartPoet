@@ -4,6 +4,7 @@ import net.theevilreaper.dartpoet.DartModifier
 import net.theevilreaper.dartpoet.annotation.AnnotationSpec
 import net.theevilreaper.dartpoet.code.CodeBlock
 import net.theevilreaper.dartpoet.constructor.ConstructorBase
+import net.theevilreaper.dartpoet.constructor.primary.PrimaryConstructorSpec
 import net.theevilreaper.dartpoet.function.FunctionSpec
 import net.theevilreaper.dartpoet.meta.GenericMethods
 import net.theevilreaper.dartpoet.meta.SpecData
@@ -44,6 +45,7 @@ class EnumBuilder internal constructor(
     internal val mixins: MutableList<TypeName> = mutableListOf()
     internal val interfaces: MutableList<TypeName> = mutableListOf()
     internal val genericCasts: MutableList<TypeName> = mutableListOf()
+    internal var primaryConstructor: PrimaryConstructorSpec? = null
     internal var endWithNewLine: Boolean = false
     internal val docs: MutableList<CodeBlock> = mutableListOf()
 
@@ -143,6 +145,17 @@ class EnumBuilder internal constructor(
 
     fun properties(vararg properties: PropertySpec) = apply {
         this.properties += properties
+    }
+
+    /**
+     * Set the primary constructor, which is written in the header of the enum.
+     * It requires Dart 3.13 or newer.
+     * @param primaryConstructor the primary constructor to set
+     * @return the given instance of an [EnumBuilder]
+     * @since 2.9.0
+     */
+    fun primaryConstructor(primaryConstructor: PrimaryConstructorSpec) = apply {
+        this.primaryConstructor = primaryConstructor
     }
 
     fun constructor(constructor: ConstructorBase) = apply {

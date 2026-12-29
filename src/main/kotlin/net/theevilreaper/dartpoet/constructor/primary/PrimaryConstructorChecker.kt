@@ -25,7 +25,7 @@ internal object PrimaryConstructorChecker {
     fun check(primary: PrimaryConstructorSpec, constructors: Set<ConstructorBase>, properties: Set<PropertySpec>) {
         val names = constructors.map { if (it is FactorySpec) it.named else (it as ConstructorSpec).named }
         check(names.none { it.orEmpty() == primary.named.orEmpty() }) {
-            "The class already has a primary constructor with the same name"
+            "The type already has a primary constructor with the same name"
         }
 
         val notRedirecting = constructors.filterIsInstance<ConstructorSpec>()

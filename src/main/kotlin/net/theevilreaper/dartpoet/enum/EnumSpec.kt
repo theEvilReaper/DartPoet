@@ -7,8 +7,11 @@ import net.theevilreaper.dartpoet.code.CodeWriter
 import net.theevilreaper.dartpoet.code.WriterHelper
 import net.theevilreaper.dartpoet.code.buildCodeString
 import net.theevilreaper.dartpoet.constructor.ConstructorBase
+import net.theevilreaper.dartpoet.constructor.primary.PrimaryConstructorChecker
+import net.theevilreaper.dartpoet.constructor.primary.PrimaryConstructorSpec
 import net.theevilreaper.dartpoet.function.FunctionSpec
 import net.theevilreaper.dartpoet.operator.DartOperatorSpec
+import net.theevilreaper.dartpoet.parameter.ParameterDeclaration
 import net.theevilreaper.dartpoet.property.PropertySpec
 import net.theevilreaper.dartpoet.property.consts.ConstantPropertySpec
 import net.theevilreaper.dartpoet.spec.TypeSpec
@@ -32,6 +35,7 @@ class EnumSpec internal constructor(
     val interfaces: List<TypeName> = builder.interfaces.toImmutableList()
     val genericCasts: Set<TypeName> = builder.genericCasts.toImmutableSet()
     val properties: Set<PropertySpec> = builder.properties.toImmutableSet()
+    internal val primaryConstructor: PrimaryConstructorSpec? = builder.primaryConstructor
     val constructors: Set<ConstructorBase> = builder.constructors.toImmutableSet()
     val functions: Set<FunctionSpec> = builder.functions.toImmutableSet()
     val operators: Set<DartOperatorSpec> = builder.operators.toImmutableSet()
@@ -42,7 +46,7 @@ class EnumSpec internal constructor(
     internal val docs: List<CodeBlock> = builder.docs.toImmutableList()
 
     internal val hasNoContent: Boolean
-        get() = properties.isEmpty() && constructors.isEmpty() && functions.isEmpty() && operators.isEmpty() && constants.isEmpty()
+        get() = properties.isEmpty() && constructors.isEmpty() && functions.isEmpty() && operators.isEmpty() && constants.isEmpty() && primaryConstructor?.hasCode != true
 
     init {
         check(name.isNotBlank() && !name.contains(" ")) { "The enum name can not be empty or contain whitespaces" }
@@ -57,11 +61,15 @@ class EnumSpec internal constructor(
             "Enums only support PUBLIC or PRIVATE modifiers, but got: $invalidModifiers"
         }
 
-        val propertiesSize = properties.size
-        entries.forEach {
-            if (propertiesSize > 0 || it.parameters.isNotEmpty()) {
-                check(it.parameters.size == propertiesSize) {
-                    "The entries from the enum property must have the same size"
+        if (primaryConstructor != null) {
+            checkPrimaryConstructor(primaryConstructor)
+        } else {
+            val propertiesSize = properties.size
+            entries.forEach {
+                if (propertiesSize > 0 || it.parameters.isNotEmpty()) {
+                    check(it.parameters.size == propertiesSize) {
+                        "The entries from the enum property must have the same size"
+                    }
                 }
             }
         }
@@ -79,6 +87,25 @@ class EnumSpec internal constructor(
         }
     }
 
+    /**
+     * Checks that the primary constructor fits to the entries and the other members of the enum.
+     * @param primary the primary constructor to check
+     */
+    private fun checkPrimaryConstructor(primary: PrimaryConstructorSpec) {
+        check(primary.body.isEmpty() && primary.parameters.none { it.declaration == ParameterDeclaration.VAR }) {
+            "The primary constructor of an enum can't have a body or var parameters"
+        }
+        PrimaryConstructorChecker.check(primary, constructors, properties)
+
+        // With more than one constructor it is not known which one is used by an entry
+        if (constructors.isNotEmpty()) return
+        val allowedArguments = primary.normalParameters.size + primary.requiredParameters.size..primary.parameters.size
+        val invalidEntries = entries.filter { it.parameters.size !in allowedArguments }.map { it.name }
+        check(invalidEntries.isEmpty()) {
+            "The arguments of these enum entries don't match the primary constructor: $invalidEntries"
+        }
+    }
+
     override fun write(codeWriter: CodeWriter) {
         WriterHelper.enumWriter.write(this, codeWriter)
     }
@@ -92,6 +119,7 @@ class EnumSpec internal constructor(
         builder.interfaces.addAll(this.interfaces)
         builder.genericCasts.addAll(this.genericCasts)
         builder.properties.addAll(this.properties)
+        builder.primaryConstructor = this.primaryConstructor
         builder.constructors.addAll(this.constructors)
         builder.functions.addAll(this.functions)
         builder.operators.addAll(this.operators)

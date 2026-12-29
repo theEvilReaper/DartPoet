@@ -4,8 +4,8 @@ import net.theevilreaper.dartpoet.code.CodeBlock
 import net.theevilreaper.dartpoet.parameter.ParameterSpec
 
 /**
- * The [PrimaryConstructorBuilder] allows the creation of a primary constructor, which is written in the header of a class.
- * The name of the class is not required because it is taken from the class which contains the constructor.
+ * The [PrimaryConstructorBuilder] allows the creation of a primary constructor, which is written in the header of a class or an enum.
+ * The name of the type is not required because it is taken from the type which contains the constructor.
  * @param named the name of the constructor or null if the constructor is unnamed
  * @see PrimaryConstructorSpec
  * @since 2.9.0
@@ -21,6 +21,7 @@ class PrimaryConstructorBuilder internal constructor(
 
     /**
      * Set if the constructor is const, like `class const Point(final int x);`.
+     * This has no effect on enums, because their constructors are always const.
      * @param const true for a const constructor
      * @return the given instance of an [PrimaryConstructorBuilder]
      */
