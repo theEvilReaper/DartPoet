@@ -1,7 +1,5 @@
 package net.theevilreaper.dartpoet.pattern
 
-import net.theevilreaper.dartpoet.util.toImmutableList
-
 /**
  * A [ListPattern] destructures a Dart list by position, optionally with a rest element (`...` /
  * `...rest`) that consumes any elements between [before] and [after].
@@ -16,8 +14,8 @@ class ListPattern internal constructor(
     internal val after: List<Pattern> = emptyList(),
 ) : Pattern() {
 
-    private val beforeList = before.toImmutableList()
-    private val afterList = after.toImmutableList()
+    private val beforeList = before.toList()
+    private val afterList = after.toList()
 
     override val subPatterns: List<Pattern> get() = beforeList + afterList
 

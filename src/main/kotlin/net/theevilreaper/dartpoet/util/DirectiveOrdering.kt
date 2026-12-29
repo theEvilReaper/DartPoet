@@ -30,7 +30,7 @@ internal object DirectiveOrdering {
      */
     internal inline fun <reified T : Directive> sortDirectives(directives: List<T>): List<T> {
         if (directives.isEmpty()) return emptyList()
-        return directives.sortedBy { it.getRawPath() }.toImmutableList()
+        return directives.sortedBy { it.getRawPath() }
     }
 
     /**
@@ -48,7 +48,7 @@ internal object DirectiveOrdering {
         directives: List<Directive>
     ): List<Directive> {
         if (directives.isEmpty()) return emptyList()
-        return directives.filter { it::class == directiveInstance }.sortedBy { it.getRawPath() }.toImmutableList()
+        return directives.filter { it::class == directiveInstance }.sortedBy { it.getRawPath() }
     }
 
     /**
@@ -73,6 +73,5 @@ internal object DirectiveOrdering {
             .filter { it::class == directiveInstance }
             .sortedBy { it.getRawPath() }
             .filter { predicate(it.asString()) }
-            .toImmutableList()
     }
 }
