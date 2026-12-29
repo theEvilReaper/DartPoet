@@ -5,7 +5,7 @@ import net.theevilreaper.dartpoet.code.Writeable
 import net.theevilreaper.dartpoet.code.emitAnnotations
 import net.theevilreaper.dartpoet.enum.EnumEntrySpec
 import net.theevilreaper.dartpoet.enum.parameter.emitEnumParameterSpecs
-import net.theevilreaper.dartpoet.util.COMMA_SEPARATOR
+import net.theevilreaper.dartpoet.parameter.ParameterType
 
 /**
  * The class contains the logic to transform a [EnumEntrySpec] into code.
@@ -30,23 +30,9 @@ internal class EnumEntryWriter : Writeable<EnumEntrySpec> {
 
         if (!spec.hasParameters) return
         writer.emit("(")
-        spec.normalParameters.emitEnumParameterSpecs(writer)
-        if (spec.normalParameters.isNotEmpty() && (spec.hasAdditionalParameters || spec.parametersWithDefaults.isNotEmpty())) {
-            writer.emit(COMMA_SEPARATOR)
-        }
-
-        if (spec.hasAdditionalParameters) {
-            spec.requiredParameters.emitEnumParameterSpecs(writer)
-            if (spec.optionalNamed.isNotEmpty()) {
-                writer.emit(COMMA_SEPARATOR)
-            }
-            spec.optionalNamed.emitEnumParameterSpecs(writer)
-        }
-
-        if (spec.parametersWithDefaults.isNotEmpty()) {
-            spec.parametersWithDefaults.emitEnumParameterSpecs(writer)
-        }
-
+        // Named arguments keep their position, because Dart allows them between the other arguments
+        val arguments = spec.parameters.filter { it.type == ParameterType.POSITIONAL || it.type == ParameterType.NAMED }
+        (arguments + spec.requiredParameters + spec.parametersWithDefaults).emitEnumParameterSpecs(writer)
         writer.emit(")")
     }
 }

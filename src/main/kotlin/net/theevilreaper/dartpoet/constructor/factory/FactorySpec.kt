@@ -8,11 +8,9 @@ import net.theevilreaper.dartpoet.code.buildCodeString
 import net.theevilreaper.dartpoet.code.writer.FactoryWriter
 import net.theevilreaper.dartpoet.constructor.ConstructorBase
 import net.theevilreaper.dartpoet.constructor.ConstructorDelegation
-import net.theevilreaper.dartpoet.parameter.AbstractParameterContext
 import net.theevilreaper.dartpoet.parameter.ParameterContext
 import net.theevilreaper.dartpoet.parameter.ParameterChecker
 import net.theevilreaper.dartpoet.parameter.ParameterSpec
-import net.theevilreaper.dartpoet.parameter.ParameterType
 import net.theevilreaper.dartpoet.type.ClassName
 import net.theevilreaper.dartpoet.type.TypeName
 import net.theevilreaper.dartpoet.util.ParameterBase
@@ -29,7 +27,7 @@ import net.theevilreaper.dartpoet.util.toImmutableSet
  */
 class FactorySpec(
     builder: FactoryBuilder,
-) : ConstructorBase, ParameterContext<ParameterSpec> by FactoryParameterContext(builder.parameters.toImmutableList()) {
+) : ConstructorBase, ParameterContext<ParameterSpec> by ParameterContext(builder.parameters.toImmutableList()) {
     val typeName: TypeName = builder.typeName
     val isConst: Boolean = builder.const
     val annotations: Set<AnnotationSpec> = builder.annotationData.annotations.toImmutableSet()
@@ -122,21 +120,6 @@ class FactorySpec(
          * @param parameters the list of parameters to analyze
          */
         operator fun <T : ParameterBase> invoke(parameters: List<T>): ParameterContext<T> =
-            FactoryParameterContext(parameters)
-    }
-
-    /**
-     * Internal implementation of the [ParameterContext] interface for factory constructors.
-     * @param T the type of the parameter, must extend [ParameterBase]
-     * @param parameters the list of parameters to analyze
-     * @author theEvilReaper
-     * @since 1.0.0
-     * @version 1.0.0
-     */
-    private class FactoryParameterContext<T : ParameterBase>(parameters: List<T>) : AbstractParameterContext<T>(parameters) {
-
-        override val optionalNamed = this.parameters.filter {
-            it.type == ParameterType.NAMED
-        }.toImmutableList()
+            ParameterContext(parameters)
     }
 }

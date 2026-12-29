@@ -47,7 +47,7 @@ interface ParameterContext<T : ParameterBase> {
 private class StandardParameterContext<T : ParameterBase>(parameters: List<T>) : AbstractParameterContext<T>(parameters) {
 
     override val optionalNamed = this.parameters.filter {
-        it.type == ParameterType.NAMED && (it.nullable || it.hasInitializer)
+        it.type == ParameterType.NAMED
     }.toImmutableList()
 
 }
