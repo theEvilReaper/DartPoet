@@ -13,6 +13,9 @@ import net.theevilreaper.dartpoet.property.PropertySpec
 import net.theevilreaper.dartpoet.property.consts.ConstantPropertySpec
 import net.theevilreaper.dartpoet.type.TypeName
 import net.theevilreaper.dartpoet.type.TypeVariableName
+import net.theevilreaper.dartpoet.util.SEMICOLON
+import net.theevilreaper.dartpoet.util.CURLY_OPEN
+import net.theevilreaper.dartpoet.util.CURLY_CLOSE
 import net.theevilreaper.dartpoet.util.COMMA_SEPARATOR
 import net.theevilreaper.dartpoet.util.GREATER_THAN_SIGN
 import net.theevilreaper.dartpoet.util.LESS_THAN_SIGN
@@ -220,4 +223,31 @@ internal fun CodeWriter.emitTypeClause(keyword: String, types: Collection<TypeNa
     emitSpace()
     val joinedTypes = StringHelper.concatData(types, separator = COMMA_SEPARATOR) { it.toString() }
     emitCode("%L", joinedTypes)
+}
+
+/**
+ * Emits the part of a constructor which follows the parameters. This is the initializer list, if there is one,
+ * and then either the body in curly brackets or a semicolon.
+ * @param initializer the content of the initializer list
+ * @param body the statements of the body
+ */
+internal fun CodeWriter.emitConstructorCode(initializer: CodeBlock, body: CodeBlock) {
+    if (initializer.isNotEmpty()) {
+        emitSpace()
+        emit(":")
+        emitSpace()
+        emitCode(initializer, ensureTrailingNewline = false)
+    }
+
+    if (body.isEmpty()) {
+        emit(SEMICOLON)
+        return
+    }
+
+    emitSpace()
+    emit("$CURLY_OPEN$NEW_LINE")
+    indent()
+    emitCode(body, ensureTrailingNewline = false)
+    unindent()
+    emit("$NEW_LINE$CURLY_CLOSE")
 }
