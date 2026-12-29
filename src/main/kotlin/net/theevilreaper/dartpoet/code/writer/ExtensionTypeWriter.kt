@@ -6,19 +6,14 @@ import net.theevilreaper.dartpoet.code.CodeWriter
 import net.theevilreaper.dartpoet.code.DocumentationAppender
 import net.theevilreaper.dartpoet.code.Writeable
 import net.theevilreaper.dartpoet.code.emitAnnotations
-import net.theevilreaper.dartpoet.code.emitConstants
-import net.theevilreaper.dartpoet.code.emitFunctions
-import net.theevilreaper.dartpoet.code.emitOperators
-import net.theevilreaper.dartpoet.code.emitProperties
+import net.theevilreaper.dartpoet.code.emitEmptyTypeBody
+import net.theevilreaper.dartpoet.code.emitTypeBody
 import net.theevilreaper.dartpoet.code.emitTypeClause
 import net.theevilreaper.dartpoet.extension.type.ExtensionTypeSpec
 import net.theevilreaper.dartpoet.type.TypeVariableName
 import net.theevilreaper.dartpoet.util.COMMA_SEPARATOR
-import net.theevilreaper.dartpoet.util.CURLY_CLOSE
-import net.theevilreaper.dartpoet.util.CURLY_OPEN
 import net.theevilreaper.dartpoet.util.GREATER_THAN_SIGN
 import net.theevilreaper.dartpoet.util.LESS_THAN_SIGN
-import net.theevilreaper.dartpoet.util.NEW_LINE
 import net.theevilreaper.dartpoet.util.StringHelper
 
 /**
@@ -40,7 +35,7 @@ internal class ExtensionTypeWriter : Writeable<ExtensionTypeSpec>, Documentation
         writeInheritance(spec, writer)
 
         if (spec.hasNoContent) {
-            writeEmptyBody(spec, writer)
+            writer.emitEmptyTypeBody(spec.endsWithNewLine)
             return
         }
 
@@ -87,47 +82,11 @@ internal class ExtensionTypeWriter : Writeable<ExtensionTypeSpec>, Documentation
         writer.emitTypeClause("implements", spec.interfaces)
     }
 
-    private fun writeEmptyBody(spec: ExtensionTypeSpec, writer: CodeWriter) {
-        writer.emit("$CURLY_OPEN$CURLY_CLOSE")
-
-        if (spec.endsWithNewLine) {
-            writer.emit(NEW_LINE)
-        }
-    }
-
-    private fun writeBody(spec: ExtensionTypeSpec, writer: CodeWriter) {
-        writer.emit("{$NEW_LINE")
-        writer.emit(NEW_LINE)
-        writer.indent()
-
-        spec.constants.emitConstants(writer)
-
-        if (spec.constants.isNotEmpty()) {
-            writer.emit(NEW_LINE)
-        }
-
-        spec.properties.emitProperties(writer)
-
-        if (spec.properties.isNotEmpty()) {
-            writer.emit(NEW_LINE)
-        }
-
-        spec.functions.emitFunctions(writer)
-
-        if (spec.functions.isNotEmpty() && spec.operators.isNotEmpty()) {
-            writer.emit(NEW_LINE)
-            writer.emit(NEW_LINE)
-        }
-        spec.operators.emitOperators(writer)
-
-        writer.unindent()
-        if (spec.functions.isNotEmpty() || spec.operators.isNotEmpty()) {
-            writer.emit(NEW_LINE)
-        }
-        writer.emit("}")
-
-        if (spec.endsWithNewLine) {
-            writer.emit(NEW_LINE)
-        }
-    }
+    private fun writeBody(spec: ExtensionTypeSpec, writer: CodeWriter) = writer.emitTypeBody(
+        constants = spec.constants,
+        properties = spec.properties,
+        functions = spec.functions,
+        operators = spec.operators,
+        endsWithNewLine = spec.endsWithNewLine
+    )
 }

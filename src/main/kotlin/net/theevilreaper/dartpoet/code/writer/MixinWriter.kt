@@ -5,17 +5,11 @@ import net.theevilreaper.dartpoet.code.CodeWriter
 import net.theevilreaper.dartpoet.code.DocumentationAppender
 import net.theevilreaper.dartpoet.code.Writeable
 import net.theevilreaper.dartpoet.code.emitAnnotations
-import net.theevilreaper.dartpoet.code.emitConstants
-import net.theevilreaper.dartpoet.code.emitFunctions
+import net.theevilreaper.dartpoet.code.emitEmptyTypeBody
 import net.theevilreaper.dartpoet.code.emitGenericTypeArguments
-import net.theevilreaper.dartpoet.code.emitOperators
-import net.theevilreaper.dartpoet.code.emitProperties
+import net.theevilreaper.dartpoet.code.emitTypeBody
 import net.theevilreaper.dartpoet.code.emitTypeClause
-import net.theevilreaper.dartpoet.code.emitTypeDefs
 import net.theevilreaper.dartpoet.mixin.MixinSpec
-import net.theevilreaper.dartpoet.util.CURLY_CLOSE
-import net.theevilreaper.dartpoet.util.CURLY_OPEN
-import net.theevilreaper.dartpoet.util.NEW_LINE
 import net.theevilreaper.dartpoet.util.StringHelper
 
 /**
@@ -34,7 +28,7 @@ internal class MixinWriter : Writeable<MixinSpec>, DocumentationAppender {
         writeInheritance(spec, writer)
 
         if (spec.hasNoContent) {
-            writeEmptyBody(spec, writer)
+            writer.emitEmptyTypeBody(spec.endsWithNewLine)
             return
         }
 
@@ -57,53 +51,12 @@ internal class MixinWriter : Writeable<MixinSpec>, DocumentationAppender {
         writer.emitTypeClause("implements", spec.interfaces)
     }
 
-    private fun writeEmptyBody(spec: MixinSpec, writer: CodeWriter) {
-        writer.emit("$CURLY_OPEN$CURLY_CLOSE")
-
-        if (spec.endsWithNewLine) {
-            writer.emit(NEW_LINE)
-        }
-    }
-
-    private fun writeMixinBody(spec: MixinSpec, writer: CodeWriter) {
-        writer.emit("{$NEW_LINE")
-        writer.emit(NEW_LINE)
-        writer.indent()
-
-        spec.constants.emitConstants(writer)
-
-        if (spec.constants.isNotEmpty()) {
-            writer.emit(NEW_LINE)
-        }
-
-        spec.typeDefs.emitTypeDefs(writer)
-
-        if (spec.typeDefs.isNotEmpty()) {
-            writer.emit(NEW_LINE)
-        }
-
-        spec.properties.emitProperties(writer)
-
-        if (spec.properties.isNotEmpty()) {
-            writer.emit(NEW_LINE)
-        }
-
-        spec.functions.emitFunctions(writer)
-
-        if (spec.functions.isNotEmpty() && spec.operators.isNotEmpty()) {
-            writer.emit(NEW_LINE)
-            writer.emit(NEW_LINE)
-        }
-        spec.operators.emitOperators(writer)
-
-        writer.unindent()
-        if (spec.functions.isNotEmpty() || spec.operators.isNotEmpty()) {
-            writer.emit(NEW_LINE)
-        }
-        writer.emit("}")
-
-        if (spec.endsWithNewLine) {
-            writer.emit(NEW_LINE)
-        }
-    }
+    private fun writeMixinBody(spec: MixinSpec, writer: CodeWriter) = writer.emitTypeBody(
+        constants = spec.constants,
+        typeDefs = spec.typeDefs,
+        properties = spec.properties,
+        functions = spec.functions,
+        operators = spec.operators,
+        endsWithNewLine = spec.endsWithNewLine
+    )
 }

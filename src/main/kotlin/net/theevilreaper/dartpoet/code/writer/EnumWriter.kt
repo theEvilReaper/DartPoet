@@ -5,17 +5,11 @@ import net.theevilreaper.dartpoet.code.CodeWriter
 import net.theevilreaper.dartpoet.code.DocumentationAppender
 import net.theevilreaper.dartpoet.code.Writeable
 import net.theevilreaper.dartpoet.code.emitAnnotations
-import net.theevilreaper.dartpoet.code.emitConstants
-import net.theevilreaper.dartpoet.code.emitConstructors
-import net.theevilreaper.dartpoet.code.emitFunctions
+import net.theevilreaper.dartpoet.code.emitEnumEntries
 import net.theevilreaper.dartpoet.code.emitGenericTypeArguments
-import net.theevilreaper.dartpoet.code.emitOperators
-import net.theevilreaper.dartpoet.code.emitProperties
+import net.theevilreaper.dartpoet.code.emitTypeBody
 import net.theevilreaper.dartpoet.code.emitTypeClause
-import net.theevilreaper.dartpoet.enum.EnumEntrySpec
 import net.theevilreaper.dartpoet.enum.EnumSpec
-import net.theevilreaper.dartpoet.util.NEW_LINE
-import net.theevilreaper.dartpoet.util.SEMICOLON
 import net.theevilreaper.dartpoet.util.StringHelper
 
 /**
@@ -57,70 +51,14 @@ internal class EnumWriter : Writeable<EnumSpec>, DocumentationAppender {
         writer.emitTypeClause("implements", spec.interfaces)
     }
 
-    private fun writeEnumBody(spec: EnumSpec, writer: CodeWriter) {
-        writer.emit("{$NEW_LINE")
-        writer.emit(NEW_LINE)
-        writer.indent()
-
-        spec.entries.emit(writer)
-
-        if (!spec.hasNoContent) {
-            writer.emit(SEMICOLON)
-            writer.emit(NEW_LINE)
-        }
-
-        if (spec.entries.isNotEmpty()) {
-            writer.emit(NEW_LINE)
-        }
-
-        spec.constants.emitConstants(writer)
-
-        if (spec.constants.isNotEmpty()) {
-            writer.emit(NEW_LINE)
-        }
-
-        spec.properties.emitProperties(writer)
-
-        if (spec.properties.isNotEmpty()) {
-            writer.emit(NEW_LINE)
-        }
-
-        spec.constructors.emitConstructors(writer)
-
-        if (spec.constructors.isNotEmpty()) {
-            writer.emit(NEW_LINE)
-        }
-
-        spec.functions.emitFunctions(writer)
-
-        if (spec.functions.isNotEmpty() && spec.operators.isNotEmpty()) {
-            writer.emit(NEW_LINE)
-            writer.emit(NEW_LINE)
-        }
-        spec.operators.emitOperators(writer)
-
-        writer.unindent()
-        if (spec.functions.isNotEmpty() || spec.operators.isNotEmpty()) {
-            writer.emit(NEW_LINE)
-        }
-        writer.emit("}")
-
-        if (spec.endsWithNewLine) {
-            writer.emit(NEW_LINE)
-        }
-    }
-
-    private fun List<EnumEntrySpec>.emit(
-        codeWriter: CodeWriter,
-        emitBlock: (EnumEntrySpec) -> Unit = { it.write(codeWriter) }
+    private fun writeEnumBody(spec: EnumSpec, writer: CodeWriter) = writer.emitTypeBody(
+        constants = spec.constants,
+        properties = spec.properties,
+        constructors = spec.constructors,
+        functions = spec.functions,
+        operators = spec.operators,
+        endsWithNewLine = spec.endsWithNewLine
     ) {
-        if (isEmpty()) return
-        forEachIndexed { index, enumEntrySpec ->
-            emitBlock(enumEntrySpec)
-            if (index < size - 1) {
-                codeWriter.emit(",")
-                codeWriter.emit(NEW_LINE)
-            }
-        }
+        writer.emitEnumEntries(spec.entries, endsWithSemicolon = !spec.hasNoContent)
     }
 }
