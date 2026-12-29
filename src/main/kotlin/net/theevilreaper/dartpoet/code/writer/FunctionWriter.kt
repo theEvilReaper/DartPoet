@@ -1,7 +1,6 @@
 package net.theevilreaper.dartpoet.code.writer
 
-import net.theevilreaper.dartpoet.DartModifier.PUBLIC
-import net.theevilreaper.dartpoet.DartModifier.PRIVATE
+import net.theevilreaper.dartpoet.DartModifier.ABSTRACT
 import net.theevilreaper.dartpoet.code.*
 import net.theevilreaper.dartpoet.code.DocumentationAppender
 import net.theevilreaper.dartpoet.function.FunctionType
@@ -14,9 +13,7 @@ import net.theevilreaper.dartpoet.type.TypeName
 import net.theevilreaper.dartpoet.util.*
 import net.theevilreaper.dartpoet.util.EMPTY_STRING
 import net.theevilreaper.dartpoet.util.SEMICOLON
-import net.theevilreaper.dartpoet.util.SPACE
 import net.theevilreaper.dartpoet.util.parameter.ParameterData
-import net.theevilreaper.dartpoet.util.toImmutableSet
 import java.util.concurrent.Future
 
 /**
@@ -35,15 +32,13 @@ internal class FunctionWriter : Writeable<FunctionSpec>, DocumentationAppender {
 
         spec.annotation.emitAnnotations(writer, inLineAnnotations = false)
 
+        // Dart has no abstract keyword for methods, they are abstract because the body is missing
+        writer.emit(StringHelper.createModifierString(spec.modifiers - ABSTRACT))
+
         if (spec.hasMethodAccessorType) {
             this.writeMethodAccessorDefinition(spec, writer)
             return
         }
-
-        val writeableModifiers = spec.modifiers.filter { it != PRIVATE && it != PUBLIC }.toImmutableSet()
-        val modifierString = StringHelper.createModifierString(writeableModifiers)
-
-        writer.emit(modifierString)
 
         // The fallback is used when the spec doesn't have an async case
         val parameterizedReturnType: TypeName = parameterizedReturnType(spec) ?: spec.returnType
@@ -86,11 +81,6 @@ internal class FunctionWriter : Writeable<FunctionSpec>, DocumentationAppender {
     }
 
     private fun writeMethodAccessorDefinition(spec: FunctionSpec, writer: CodeWriter) {
-        if (spec.modifiers.isNotEmpty()) {
-            val keywords = StringHelper.concatData(data = spec.modifiers, separator = SPACE) { it.identifier }
-            writer.emit(keywords)
-            writer.emitSpace()
-        }
         val typeDefinition: CodeBlock = buildCodeBlock {
             when (spec.methodAccessorType!!) {
                 MethodAccessorType.SETTER -> add(MethodAccessorType.SETTER.keyword)
