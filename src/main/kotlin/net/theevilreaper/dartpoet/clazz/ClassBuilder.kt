@@ -96,6 +96,7 @@ class ClassBuilder internal constructor(
      * Add a [EnumEntrySpec] to the spec.
      * @param enumEntrySpec the property to add
      */
+    @Deprecated("Use EnumSpec.builder(name) with entry(entry) instead", ReplaceWith("entry(enumEntrySpec)"))
     fun enumProperty(enumEntrySpec: EnumEntrySpec) = apply {
         require(classType == ClassType.ENUM) { "Only a enum class can have enum properties" }
         this.enumPropertyStack += enumEntrySpec
@@ -105,6 +106,7 @@ class ClassBuilder internal constructor(
      * Add an array of [EnumEntrySpec] to the spec.
      * @param properties the properties to add
      */
+    @Deprecated("Use EnumSpec.builder(name) with entries(vararg) instead", ReplaceWith("entries(*properties)"))
     fun enumProperties(vararg properties: EnumEntrySpec) = apply {
         require(classType == ClassType.ENUM) { "Only a enum class can have enum properties" }
         this.enumPropertyStack += properties

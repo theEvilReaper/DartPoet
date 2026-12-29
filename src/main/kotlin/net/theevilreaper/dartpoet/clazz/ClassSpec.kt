@@ -205,6 +205,14 @@ class ClassSpec internal constructor(
         @JvmStatic
         fun anonymousClassBuilder() = ClassBuilder(null, ClassType.CLASS)
 
+        /**
+         * Create a new [ClassBuilder] instance for a dart enum.
+         * @return the created instance
+         */
+        @Deprecated(
+            "Use EnumSpec.builder(name) instead",
+            ReplaceWith("EnumSpec.builder(name)", "net.theevilreaper.dartpoet.enum.EnumSpec")
+        )
         @JvmStatic
         fun enumClass(name: String) = ClassBuilder(name, ClassType.ENUM)
 

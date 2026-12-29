@@ -1,3 +1,5 @@
+@file:Suppress("DEPRECATION")
+
 package net.theevilreaper.dartpoet.classTypes
 
 import com.google.common.truth.Truth.assertThat
