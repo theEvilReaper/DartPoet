@@ -5,6 +5,9 @@ import net.theevilreaper.dartpoet.clazz.ClassBuilder
 import net.theevilreaper.dartpoet.clazz.ClassSpec
 import net.theevilreaper.dartpoet.constructor.ConstructorSpec
 import net.theevilreaper.dartpoet.constructor.factory.FactorySpec
+import net.theevilreaper.dartpoet.enum.EnumBuilder
+import net.theevilreaper.dartpoet.enum.EnumEntrySpec
+import net.theevilreaper.dartpoet.enum.EnumSpec
 import net.theevilreaper.dartpoet.extension.type.ExtensionTypeSpec
 import net.theevilreaper.dartpoet.function.FunctionSpec
 import net.theevilreaper.dartpoet.function.typedef.TypeDef
@@ -38,6 +41,8 @@ class PrimaryConstructorSpecTest {
 
         private fun point(): ClassBuilder = ClassSpec.builder("Point").primaryConstructor(primary())
 
+        private fun enum(entry: String): EnumBuilder = EnumSpec.builder("Color").entry(EnumEntrySpec.builder(entry).build())
+
         private fun case(message: String, block: () -> Any): Arguments = Arguments.of(block, message)
 
         @JvmStatic
@@ -70,11 +75,27 @@ class PrimaryConstructorSpecTest {
             case("Other constructors must redirect to the primary constructor: [Point.zero]") {
                 point().constructor(ConstructorSpec.named("Point", "zero").addCode("y = 0").build()).build()
             },
-            case("The class already has a primary constructor with the same name") {
+            case("The type already has a primary constructor with the same name") {
                 point().constructor(ConstructorSpec.builder("Point").addCode("this(1)").build()).build()
             },
-            case("The class already has a primary constructor with the same name") {
+            case("The type already has a primary constructor with the same name") {
                 point().constructor(FactorySpec.builder(ClassName("Point")).addCode("return Point(1);").build()).build()
+            },
+            case("The primary constructor of an enum can't have a body or var parameters") {
+                enum("red").primaryConstructor(PrimaryConstructorSpec.builder().addBody("init();").build()).build()
+            },
+            case("The primary constructor of an enum can't have a body or var parameters") {
+                enum("red").primaryConstructor(
+                    PrimaryConstructorSpec.builder()
+                        .parameter(ParameterSpec.optional("x", INTEGER).declaring(VAR).initializer("1").build()).build()
+                ).build()
+            },
+            case("The arguments of these enum entries don't match the primary constructor: [red]") {
+                enum("red").primaryConstructor(primary()).build()
+            },
+            case("Other constructors must redirect to the primary constructor: [Color.zero]") {
+                enum("red").primaryConstructor(primary())
+                    .constructor(ConstructorSpec.named("Color", "zero").addCode("y = 0").build()).build()
             },
             case("The primary constructor already declares these properties: [x]") {
                 point().property(PropertySpec.builder("x", INTEGER).build()).build()
@@ -136,5 +157,12 @@ class PrimaryConstructorSpecTest {
     @Test
     fun `test parameter toBuilder keeps the declaration`() {
         assertEquals("final int x", FINAL_X.toBuilder().build().toString())
+    }
+
+    @Test
+    fun `test enum toBuilder keeps the primary constructor`() {
+        val spec = enum("red").primaryConstructor(PrimaryConstructorSpec.builder().build()).build()
+        assertEquals("enum Color() {\n  red\n}", spec.toString())
+        assertEquals(spec.toString(), spec.toBuilder().build().toString())
     }
 }
