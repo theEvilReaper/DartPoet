@@ -5,60 +5,19 @@ import net.theevilreaper.dartpoet.annotation.AnnotationSpec
 
 /**
  * The class is the implementation of the [SpecMethods] interface.
- * It accepts any type for the generic return value from the given interface
+ * It combines [AnnotationData] and [ModifierData].
  * @author theEvilReaper
  * @since 1.0.0
  */
-class SpecData(vararg modifiers: DartModifier = emptyArray()) : SpecMethods<Unit> {
+class SpecData private constructor(
+    annotationData: AnnotationData,
+    modifierData: ModifierData
+) : SpecMethods<Unit>, AnnotationMethods<Unit> by annotationData, ModifierMethods<Unit> by modifierData {
 
-    internal val modifiers: MutableSet<DartModifier> = mutableSetOf(*modifiers)
-    internal val annotations: MutableList<AnnotationSpec> = mutableListOf()
+    internal val modifiers: MutableSet<DartModifier> = modifierData.modifiers
+    internal val annotations: MutableList<AnnotationSpec> = annotationData.annotations
 
-    /**
-     * Add a single [AnnotationSpec].
-     * @param annotation the annotation to add
-     */
-    override fun annotation(annotation: () -> AnnotationSpec) {
-        this.annotations += annotation()
-    }
-
-    /**
-     * Add a single [AnnotationSpec].
-     * @param annotation the annotation to add
-     */
-    override fun annotation(annotation: AnnotationSpec) {
-        this.annotations += annotation
-    }
-
-    /**
-     * Add an array of [AnnotationSpec] to the underlying set.
-     * @param annotations the array with the annotations
-     */
-    override fun annotations(vararg annotations: AnnotationSpec) {
-        this.annotations += annotations
-    }
-
-    /**
-     * Add a new [DartModifier].
-     * @param modifier the modifier to add
-     */
-    override fun modifier(modifier: DartModifier) {
-        this.modifiers += modifier
-    }
-
-    /**
-     * Add a new [DartModifier].
-     * @param modifier the modifier to add
-     */
-    override fun modifier(modifier: () -> DartModifier) {
-        this.modifiers += modifier()
-    }
-
-    /**
-     * Add an array of [DartModifier] to the given [MutableSet].
-     * @param modifiers the array with the modifiers
-     */
-    override fun modifiers(vararg modifiers: DartModifier) {
+    constructor(vararg modifiers: DartModifier) : this(AnnotationData(), ModifierData()) {
         this.modifiers += modifiers
     }
 }
