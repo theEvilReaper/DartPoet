@@ -1,7 +1,10 @@
 package net.theevilreaper.dartpoet.constructor
 
 import net.theevilreaper.dartpoet.DartModifier
+import net.theevilreaper.dartpoet.annotation.AnnotationSpec
 import net.theevilreaper.dartpoet.code.CodeBlock
+import net.theevilreaper.dartpoet.meta.AnnotationData
+import net.theevilreaper.dartpoet.meta.AnnotationMethods
 import net.theevilreaper.dartpoet.meta.ModifierData
 import net.theevilreaper.dartpoet.meta.ModifierMethods
 import net.theevilreaper.dartpoet.parameter.ParameterSpec
@@ -21,11 +24,12 @@ class ConstructorBuilder internal constructor(
     val name: String,
     val named: String? = null,
     vararg modifiers: DartModifier
-) : ModifierMethods<ConstructorBuilder> {
+) : AnnotationMethods<ConstructorBuilder>, ModifierMethods<ConstructorBuilder> {
     internal val parameters: MutableList<ParameterSpec> = mutableListOf()
     internal var lambda: Boolean = false
     internal val initializer: CodeBlock.Builder = CodeBlock.builder()
     internal val body: CodeBlock.Builder = CodeBlock.builder()
+    internal val annotationData: AnnotationData = AnnotationData()
     internal val modifierData: ModifierData = ModifierData().also { it.modifiers(*modifiers) }
     internal val docs: MutableList<CodeBlock> = mutableListOf()
 
@@ -38,6 +42,33 @@ class ConstructorBuilder internal constructor(
      */
     fun doc(format: String, vararg args: Any) = apply {
         this.docs.add(CodeBlock.of(format.replace(' ', '·'), *args))
+    }
+
+    /**
+     * Add an [AnnotationSpec] to the constructor via lambda reference.
+     * @param annotation the lambda reference to the annotation
+     * @since 2.9.0
+     */
+    override fun annotation(annotation: () -> AnnotationSpec) = apply {
+        this.annotationData.annotation(annotation)
+    }
+
+    /**
+     * Add an [AnnotationSpec] to the constructor.
+     * @param annotation the annotation to add
+     * @since 2.9.0
+     */
+    override fun annotation(annotation: AnnotationSpec) = apply {
+        this.annotationData.annotation(annotation)
+    }
+
+    /**
+     * Add an array of [AnnotationSpec] to the constructor.
+     * @param annotations the annotations to add
+     * @since 2.9.0
+     */
+    override fun annotations(vararg annotations: AnnotationSpec) = apply {
+        this.annotationData.annotations(*annotations)
     }
 
     /**

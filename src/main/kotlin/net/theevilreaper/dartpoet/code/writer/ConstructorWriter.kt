@@ -5,6 +5,7 @@ import net.theevilreaper.dartpoet.code.CodeBlock
 import net.theevilreaper.dartpoet.code.CodeWriter
 import net.theevilreaper.dartpoet.code.DocumentationAppender
 import net.theevilreaper.dartpoet.code.Writeable
+import net.theevilreaper.dartpoet.code.emitAnnotations
 import net.theevilreaper.dartpoet.constructor.ConstructorSpec
 import net.theevilreaper.dartpoet.parameter.ParameterSpec
 import net.theevilreaper.dartpoet.util.*
@@ -32,6 +33,7 @@ internal class ConstructorWriter : Writeable<ConstructorSpec>, DocumentationAppe
      */
     override fun write(spec: ConstructorSpec, writer: CodeWriter) {
         emitDocumentation(spec.docs, writer)
+        spec.annotations.emitAnnotations(writer, inLineAnnotations = false)
         if (spec.modifiers.contains(DartModifier.EXTERNAL)) {
             writer.emit(DartModifier.EXTERNAL.identifier)
             writer.emitSpace()

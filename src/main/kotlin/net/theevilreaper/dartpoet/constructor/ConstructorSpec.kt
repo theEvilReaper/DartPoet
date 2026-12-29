@@ -29,6 +29,7 @@ class ConstructorSpec internal constructor(
     internal val isLambda = builder.lambda
     internal val initializer: CodeBlock = builder.initializer.build()
     internal val body: CodeBlock = builder.body.build()
+    internal val annotations = builder.annotationData.annotations.toImmutableSet()
     internal val modifiers = builder.modifierData.modifiers.toImmutableSet()
 
     internal val docs = builder.docs.toImmutableList()
@@ -66,6 +67,7 @@ class ConstructorSpec internal constructor(
     fun toBuilder(): ConstructorBuilder {
         val builder = ConstructorBuilder(this.name, this.named)
         builder.lambda = this.isLambda
+        builder.annotationData.annotations.addAll(this.annotations)
         builder.modifierData.modifiers.addAll(this.modifiers)
         builder.parameters.addAll(this.parameters)
 

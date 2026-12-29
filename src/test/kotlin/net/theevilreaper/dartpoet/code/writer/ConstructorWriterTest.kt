@@ -1,6 +1,7 @@
 package net.theevilreaper.dartpoet.code.writer
 
 import net.theevilreaper.dartpoet.DartModifier
+import net.theevilreaper.dartpoet.annotation.AnnotationSpec
 import net.theevilreaper.dartpoet.clazz.ClassSpec
 import net.theevilreaper.dartpoet.code.CodeBlock
 import net.theevilreaper.dartpoet.constructor.ConstructorSpec
@@ -281,6 +282,30 @@ class ConstructorWriterTest {
                 print('Hello');
               }
             }
+            """.trimIndent()
+        )
+    }
+
+    @Test
+    fun `test constructor with annotations and documentation`() {
+        val constructor = ConstructorSpec.builder("Car")
+            .doc("Creates a new car")
+            .annotation(AnnotationSpec.builder("Deprecated").content("%C", "Use withoutABS instead").build())
+            .annotation { AnnotationSpec.builder("pragma").content("%C", "vm:prefer-inline").build() }
+            .modifier(DartModifier.CONST)
+            .parameters(
+                ParameterSpec.positional("maker").build(),
+                ParameterSpec.positional("model").build(),
+                ParameterSpec.positional("yearMade").build(),
+            )
+            .build()
+        constructor.verifyDartOutputIn(
+            CONST_CAR,
+            """
+            /// Creates a new car
+            @Deprecated('Use withoutABS instead')
+            @pragma('vm:prefer-inline')
+            const Car(this.maker, this.model, this.yearMade);
             """.trimIndent()
         )
     }
