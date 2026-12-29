@@ -92,4 +92,26 @@ class ConstructorSpecTest {
         builder.addBody("\nsecond();")
         assertEquals("TestModel() {\n  first();\n}", constructorSpec.toString())
     }
+
+    @Test
+    fun `test external constructor with a body throws exception`() {
+        val exception = assertThrows(IllegalStateException::class.java) {
+            ConstructorSpec.builder("TestModel")
+                .modifier(DartModifier.EXTERNAL)
+                .addBody("init();")
+                .build()
+        }
+        assertEquals("An external constructor can't have a body", exception.message)
+    }
+
+    @Test
+    fun `test const constructor with a body throws exception`() {
+        val exception = assertThrows(IllegalStateException::class.java) {
+            ConstructorSpec.builder("TestModel")
+                .modifier(DartModifier.CONST)
+                .addBody("init();")
+                .build()
+        }
+        assertEquals("A const constructor can't have a body", exception.message)
+    }
 }
