@@ -14,7 +14,6 @@ import net.theevilreaper.dartpoet.property.consts.ConstantPropertySpec
 import net.theevilreaper.dartpoet.type.TypeName
 import net.theevilreaper.dartpoet.type.TypeVariableName
 import net.theevilreaper.dartpoet.util.COMMA_SEPARATOR
-import net.theevilreaper.dartpoet.util.EMPTY_STRING
 import net.theevilreaper.dartpoet.util.GREATER_THAN_SIGN
 import net.theevilreaper.dartpoet.util.LESS_THAN_SIGN
 import net.theevilreaper.dartpoet.util.NEW_LINE
@@ -73,7 +72,7 @@ internal fun Set<AnnotationSpec>.emitAnnotations(
     if (isEmpty()) return@with
 
     forEachIndexed { index, annotation ->
-        if (index > 0) emit(if (inLineAnnotations) EMPTY_STRING else NEW_LINE)
+        if (index > 0) emit(if (inLineAnnotations) SPACE else NEW_LINE)
         emitBlock(annotation)
     }
 
