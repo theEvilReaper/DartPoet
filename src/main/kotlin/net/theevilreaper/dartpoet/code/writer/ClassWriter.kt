@@ -1,6 +1,5 @@
 package net.theevilreaper.dartpoet.code.writer
 
-import net.theevilreaper.dartpoet.DartModifier
 import net.theevilreaper.dartpoet.DartModifier.*
 import net.theevilreaper.dartpoet.clazz.ClassType
 import net.theevilreaper.dartpoet.clazz.ClassSpec
@@ -97,7 +96,6 @@ internal class ClassWriter : Writeable<ClassSpec>, DocumentationAppender {
     private fun writeClassHeader(spec: ClassSpec, writer: CodeWriter) {
         val exclusiveModifier = when (spec.classType) {
             ClassType.CLASS, ClassType.ABSTRACT -> StringHelper.createModifierString(spec.modifiers.filter { it in EXCLUSIVE_CLASS_MODIFIERS })
-            ClassType.MIXIN -> if (DartModifier.BASE in spec.modifiers) "${BASE.identifier} " else EMPTY_STRING
             else -> EMPTY_STRING
         }
 
@@ -115,7 +113,7 @@ internal class ClassWriter : Writeable<ClassSpec>, DocumentationAppender {
     }
 
     /**
-     * Writes the `extends`, `with`, `on` and `implements` clauses of a class header in that order.
+     * Writes the `extends`, `with` and `implements` clauses of a class header in that order.
      * Skips any clause the [spec] doesn't declare.
      * @param spec the [ClassSpec] which contains the super class, mixins and interfaces
      * @param writer the [CodeWriter] to write the inheritance clauses to
@@ -128,7 +126,6 @@ internal class ClassWriter : Writeable<ClassSpec>, DocumentationAppender {
             writer.emitSpace()
         }
         writer.emitTypeClause("with", spec.mixins)
-        writer.emitTypeClause("on", spec.onTypes)
         writer.emitTypeClause("implements", spec.interfaces)
     }
 }
