@@ -427,7 +427,7 @@ class FunctionWriterTest {
             .build()
         assertThat(functionSpec.toString()).isEqualTo(
             """
-           abstract void testMethod({required String b, String? a, int c = 10});
+           void testMethod({required String b, String? a, int c = 10});
             """.trimIndent()
         )
     }

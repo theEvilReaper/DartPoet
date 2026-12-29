@@ -75,7 +75,7 @@ class FunctionSpecTest {
                         )
                         .build()
                 },
-                "abstract void print([String text = 'Hello World']);"
+                "void print([String text = 'Hello World']);"
             ),
             Arguments.of(
                 {
@@ -87,7 +87,7 @@ class FunctionSpecTest {
                         )
                         .build()
                 },
-                "abstract void print({required String text, required String name});"
+                "void print({required String text, required String name});"
             ),
             Arguments.of(
                 {
@@ -100,7 +100,7 @@ class FunctionSpecTest {
                         )
                         .build()
                 },
-                "abstract void print(int count, {required String text, required String name});"
+                "void print(int count, {required String text, required String name});"
             ),
             Arguments.of(
                 {
@@ -113,7 +113,7 @@ class FunctionSpecTest {
                         )
                         .build()
                 },
-                "abstract void print(String text, [String additional = 'Hello World!']);"
+                "void print(String text, [String additional = 'Hello World!']);"
             ),
         )
 
