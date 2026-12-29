@@ -12,6 +12,7 @@ import net.theevilreaper.dartpoet.util.CURLY_CLOSE
 import net.theevilreaper.dartpoet.util.CURLY_OPEN
 import net.theevilreaper.dartpoet.util.NEW_LINE
 import net.theevilreaper.dartpoet.util.SEMICOLON
+import net.theevilreaper.dartpoet.util.SPACE
 
 /**
  * Emits the `{ ... }` body which is shared by classes, enums, mixins and extension types.
@@ -79,10 +80,10 @@ internal fun CodeWriter.emitTypeBody(
 /**
  * Emits an empty `{}` body for a type without any members.
  * @param endsWithNewLine whether a new line is emitted after the body
+ * @param useSemicolon whether a semicolon is written instead, which is allowed since Dart 3.13
  */
-internal fun CodeWriter.emitEmptyTypeBody(endsWithNewLine: Boolean) {
-    emitSpace()
-    emit("$CURLY_OPEN$CURLY_CLOSE")
+internal fun CodeWriter.emitEmptyTypeBody(endsWithNewLine: Boolean, useSemicolon: Boolean = false) {
+    emit(if (useSemicolon) SEMICOLON else "$SPACE$CURLY_OPEN$CURLY_CLOSE")
     if (endsWithNewLine) emit(NEW_LINE)
 }
 

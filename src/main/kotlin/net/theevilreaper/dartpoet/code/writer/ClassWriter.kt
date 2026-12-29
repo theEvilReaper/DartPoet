@@ -39,15 +39,8 @@ internal class ClassWriter : Writeable<ClassSpec>, DocumentationAppender {
         spec.primaryConstructor?.writeHeader(writer)
         writeInheritance(spec, writer)
 
-        // Classes with a primary constructor can end with a semicolon instead of an empty body
-        if (spec.hasNoContent && spec.primaryConstructor != null) {
-            writer.emit(SEMICOLON)
-            if (spec.endsWithNewLine) writer.emit(NEW_LINE)
-            return
-        }
-
         if (spec.hasNoContent) {
-            writer.emitEmptyTypeBody(spec.endsWithNewLine)
+            writer.emitEmptyTypeBody(spec.endsWithNewLine, useSemicolon = spec.primaryConstructor != null)
             return
         }
 
