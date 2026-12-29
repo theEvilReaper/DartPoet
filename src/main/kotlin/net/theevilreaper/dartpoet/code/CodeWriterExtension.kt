@@ -192,36 +192,32 @@ internal fun Set<PropertySpec>.emitProperties(
 ) = emitBlockElements(codeWriter, forceNewLines, emitBlock = emitBlock)
 
 /**
- * Emits the generic type arguments declaration (e.g. `<T, R extends Object>`) to a [CodeWriter]
- * followed by a space, or a single space if [generics] is empty.
+ * Emits the generic type arguments declaration (e.g. `<T, R extends Object>`) to a [CodeWriter].
+ * Nothing is emitted if [generics] is empty.
  * @param generics the generic type names to emit
  */
 internal fun CodeWriter.emitGenericTypeArguments(generics: Collection<TypeName>) {
-    if (generics.isEmpty()) {
-        emitSpace()
-    } else {
-        val joinedGenerics = StringHelper.concatData(
-            generics,
-            prefix = LESS_THAN_SIGN,
-            separator = COMMA_SEPARATOR,
-            postfix = GREATER_THAN_SIGN
-        ) { TypeVariableName.renderDeclaration(it) }
-        emitCode("%L", joinedGenerics)
-        emitSpace()
-    }
+    if (generics.isEmpty()) return
+    val joinedGenerics = StringHelper.concatData(
+        generics,
+        prefix = LESS_THAN_SIGN,
+        separator = COMMA_SEPARATOR,
+        postfix = GREATER_THAN_SIGN
+    ) { TypeVariableName.renderDeclaration(it) }
+    emitCode("%L", joinedGenerics)
 }
 
 /**
- * Emits a clause keyword followed by comma-separated type names and a trailing space if [types] is not empty
- * (e.g. `implements A, B ` or `with C, D ` or `on E, F `).
+ * Emits a clause keyword followed by comma-separated type names with a leading space if [types] is not empty
+ * (e.g. ` implements A, B` or ` with C, D` or ` on E, F`).
  * @param keyword the clause keyword ("implements", "with", "on")
  * @param types the type names to emit
  */
 internal fun CodeWriter.emitTypeClause(keyword: String, types: Collection<TypeName>) {
     if (types.isEmpty()) return
+    emitSpace()
     emitCode("%L", keyword)
     emitSpace()
     val joinedTypes = StringHelper.concatData(types, separator = COMMA_SEPARATOR) { it.toString() }
     emitCode("%L", joinedTypes)
-    emitSpace()
 }

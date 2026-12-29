@@ -34,6 +34,7 @@ internal fun CodeWriter.emitTypeBody(
     endsWithNewLine: Boolean,
     emitLeadingContent: () -> Unit = {},
 ) {
+    emitSpace()
     emit("$CURLY_OPEN$NEW_LINE")
     emit(NEW_LINE)
     indent()
@@ -71,6 +72,7 @@ internal fun CodeWriter.emitTypeBody(
  * @param endsWithNewLine whether a new line is emitted after the body
  */
 internal fun CodeWriter.emitEmptyTypeBody(endsWithNewLine: Boolean) {
+    emitSpace()
     emit("$CURLY_OPEN$CURLY_CLOSE")
     if (endsWithNewLine) emit(NEW_LINE)
 }

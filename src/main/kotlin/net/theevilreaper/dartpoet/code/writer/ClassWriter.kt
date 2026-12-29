@@ -122,10 +122,10 @@ internal class ClassWriter : Writeable<ClassSpec>, DocumentationAppender {
      */
     private fun writeInheritance(spec: ClassSpec, writer: CodeWriter) {
         if (spec.superClass != null) {
+            writer.emitSpace()
             writer.emitCode("%L", "extends")
             writer.emitSpace()
             writer.emitCode("%T", spec.superClass)
-            writer.emitSpace()
         }
         writer.emitTypeClause("with", spec.mixins)
         writer.emitTypeClause("on", spec.onTypes)

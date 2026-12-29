@@ -78,7 +78,6 @@ internal class ExtensionTypeWriter : Writeable<ExtensionTypeSpec>, Documentation
     }
 
     private fun writeInheritance(spec: ExtensionTypeSpec, writer: CodeWriter) {
-        writer.emitSpace()
         writer.emitTypeClause("implements", spec.interfaces)
     }
 
