@@ -74,4 +74,22 @@ class ConstructorSpecTest {
         }
         assertEquals("An external constructor can't be const", exception.message)
     }
+
+    @Test
+    fun `test spec to builder conversation keeps the body`() {
+        val constructorSpec = ConstructorSpec.builder("TestModel")
+            .addCode("a = %L", 1)
+            .addBody("print(%S);", "value")
+            .build()
+        val rebuiltSpec = constructorSpec.toBuilder().build()
+        assertEquals("TestModel() : a = 1 {\n  print(\"value\");\n}", rebuiltSpec.toString())
+    }
+
+    @Test
+    fun `test body changes after build don't affect the spec`() {
+        val builder = ConstructorSpec.builder("TestModel").addBody("first();")
+        val constructorSpec = builder.build()
+        builder.addBody("\nsecond();")
+        assertEquals("TestModel() {\n  first();\n}", constructorSpec.toString())
+    }
 }
