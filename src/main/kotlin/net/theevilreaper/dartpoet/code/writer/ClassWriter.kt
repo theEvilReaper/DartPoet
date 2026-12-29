@@ -36,7 +36,15 @@ internal class ClassWriter : Writeable<ClassSpec>, DocumentationAppender {
         writeClassHeader(spec, writer)
 
         writeGenericArguments(spec, writer)
+        spec.primaryConstructor?.writeHeader(writer)
         writeInheritance(spec, writer)
+
+        // Classes with a primary constructor can end with a semicolon instead of an empty body
+        if (spec.hasNoContent && spec.primaryConstructor != null) {
+            writer.emit(SEMICOLON)
+            if (spec.endsWithNewLine) writer.emit(NEW_LINE)
+            return
+        }
 
         if (spec.hasNoContent) {
             writer.emitEmptyTypeBody(spec.endsWithNewLine)
@@ -56,6 +64,7 @@ internal class ClassWriter : Writeable<ClassSpec>, DocumentationAppender {
         constants = spec.constantStack,
         typeDefs = spec.typeDefs,
         properties = spec.properties,
+        primaryConstructor = spec.primaryConstructor,
         constructors = spec.constructors,
         functions = spec.functions,
         operators = spec.operators,
@@ -111,6 +120,10 @@ internal class ClassWriter : Writeable<ClassSpec>, DocumentationAppender {
 
         writer.emitCode("%L", headerPrefix)
         writer.emitSpace()
+        if (spec.primaryConstructor?.isConst == true) {
+            writer.emit(CONST.identifier)
+            writer.emitSpace()
+        }
         writer.emit(StringHelper.ensureVariableNameWithPrivateModifier(spec.name, spec.modifiers.contains(PRIVATE)))
     }
 

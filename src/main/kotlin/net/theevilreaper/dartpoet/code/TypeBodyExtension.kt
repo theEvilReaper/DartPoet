@@ -1,6 +1,7 @@
 package net.theevilreaper.dartpoet.code
 
 import net.theevilreaper.dartpoet.constructor.ConstructorBase
+import net.theevilreaper.dartpoet.constructor.primary.PrimaryConstructorSpec
 import net.theevilreaper.dartpoet.enum.EnumEntrySpec
 import net.theevilreaper.dartpoet.function.FunctionSpec
 import net.theevilreaper.dartpoet.function.typedef.AbstractTypeDef
@@ -18,6 +19,7 @@ import net.theevilreaper.dartpoet.util.SEMICOLON
  * @param constants the constants to emit
  * @param typeDefs the type definitions to emit
  * @param properties the properties to emit
+ * @param primaryConstructor the primary constructor whose initializer list and body are emitted
  * @param constructors the constructors to emit
  * @param functions the functions to emit
  * @param operators the operators to emit
@@ -28,6 +30,7 @@ internal fun CodeWriter.emitTypeBody(
     constants: Set<ConstantPropertySpec>,
     typeDefs: List<AbstractTypeDef<*>> = emptyList(),
     properties: Set<PropertySpec>,
+    primaryConstructor: PrimaryConstructorSpec? = null,
     constructors: Set<ConstructorBase> = emptySet(),
     functions: Set<FunctionSpec>,
     operators: Set<DartOperatorSpec>,
@@ -49,6 +52,12 @@ internal fun CodeWriter.emitTypeBody(
 
     properties.emitProperties(this)
     if (properties.isNotEmpty()) emit(NEW_LINE)
+
+    if (primaryConstructor?.hasCode == true) {
+        primaryConstructor.writeCode(this)
+        emit(NEW_LINE)
+        emit(NEW_LINE)
+    }
 
     constructors.emitConstructors(this)
     if (constructors.isNotEmpty()) emit(NEW_LINE)

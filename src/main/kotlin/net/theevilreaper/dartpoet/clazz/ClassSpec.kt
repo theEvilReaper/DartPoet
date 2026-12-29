@@ -10,12 +10,16 @@ import net.theevilreaper.dartpoet.code.buildCodeString
 import net.theevilreaper.dartpoet.code.writer.ClassWriter
 import net.theevilreaper.dartpoet.enum.EnumEntrySpec
 import net.theevilreaper.dartpoet.constructor.ConstructorBase
+import net.theevilreaper.dartpoet.constructor.ConstructorSpec
+import net.theevilreaper.dartpoet.constructor.factory.FactorySpec
+import net.theevilreaper.dartpoet.constructor.primary.PrimaryConstructorSpec
 import net.theevilreaper.dartpoet.function.FunctionSpec
 import net.theevilreaper.dartpoet.function.typedef.AbstractTypeDef
 import net.theevilreaper.dartpoet.operator.DartOperatorSpec
 import net.theevilreaper.dartpoet.property.PropertySpec
 import net.theevilreaper.dartpoet.spec.TypeSpec
 import net.theevilreaper.dartpoet.type.TypeName
+import net.theevilreaper.dartpoet.util.StringHelper
 import net.theevilreaper.dartpoet.util.toImmutableList
 import net.theevilreaper.dartpoet.util.toImmutableSet
 import net.theevilreaper.dartpoet.util.EXCLUSIVE_CLASS_MODIFIERS
@@ -43,6 +47,7 @@ class ClassSpec internal constructor(
     internal val isMixinClass: Boolean = builder.classMetaData.modifiers.contains(DartModifier.MIXIN) && (builder.classType == ClassType.CLASS || builder.classType == ClassType.ABSTRACT)
     internal val isAnonymous: Boolean = builder.name == null && builder.classType == ClassType.CLASS
     internal val superClass: TypeName? = builder.superClass
+    internal val primaryConstructor: PrimaryConstructorSpec? = builder.primaryConstructor
     internal val mixins: List<TypeName> = builder.mixins.toImmutableList()
     internal val interfaces: List<TypeName> = builder.interfaces.toImmutableList()
     internal val onTypes: List<TypeName> = builder.onTypes.toImmutableList()
@@ -59,7 +64,7 @@ class ClassSpec internal constructor(
      * Returns true when the class has no content to generate.
      */
     internal val hasNoContent: Boolean
-        get() = functions.isEmpty() && properties.isEmpty() && constructors.isEmpty() && constantStack.isEmpty() && enumPropertyStack.isEmpty() && operators.isEmpty() && typeDefs.isEmpty()
+        get() = functions.isEmpty() && properties.isEmpty() && constructors.isEmpty() && constantStack.isEmpty() && enumPropertyStack.isEmpty() && operators.isEmpty() && typeDefs.isEmpty() && primaryConstructor?.hasCode != true
 
     init {
         if (isEnum) {
@@ -130,6 +135,10 @@ class ClassSpec internal constructor(
             "An anonymous class can't have documentation"
         }
 
+        if (primaryConstructor != null) {
+            checkPrimaryConstructor(primaryConstructor)
+        }
+
         if (classType == ClassType.CLASS || classType == ClassType.ABSTRACT) {
             val exclusiveModifiers = modifiers.intersect(EXCLUSIVE_CLASS_MODIFIERS)
             check(exclusiveModifiers.size <= 1) {
@@ -178,6 +187,7 @@ class ClassSpec internal constructor(
         classBuilder.constantStack.addAll(constantStack)
         classBuilder.typedefs.addAll(typeDefs)
         classBuilder.superClass = superClass
+        classBuilder.primaryConstructor = primaryConstructor
         classBuilder.mixins.addAll(mixins)
         classBuilder.interfaces.addAll(interfaces)
         classBuilder.onTypes.addAll(onTypes)
@@ -187,9 +197,46 @@ class ClassSpec internal constructor(
     }
 
     /**
+     * Checks that the primary constructor fits to the other data of the class.
+     * @param primary the primary constructor to check
+     */
+    private fun checkPrimaryConstructor(primary: PrimaryConstructorSpec) {
+        check(!isAnonymous && (classType == ClassType.CLASS || classType == ClassType.ABSTRACT)) {
+            "Only a class can have a primary constructor"
+        }
+        check(!isMixinClass || (!primary.hasParameters && !primary.hasCode)) {
+            "The primary constructor of a mixin class can't have parameters or code"
+        }
+
+        val otherNames = constructors.map { if (it is FactorySpec) it.named else (it as ConstructorSpec).named }
+        check(otherNames.none { it.orEmpty() == primary.named.orEmpty() }) {
+            "The class already has a primary constructor with the same name"
+        }
+
+        val notRedirecting = constructors.filterIsInstance<ConstructorSpec>()
+            .filterNot { REDIRECTING_INITIALIZER.containsMatchIn(it.initializer.toString()) }
+            .map { if (it.isNamed) "${it.name}.${it.named}" else it.name }
+        check(notRedirecting.isEmpty()) {
+            "Other constructors must redirect to the primary constructor: $notRedirecting"
+        }
+
+        val declaredNames = primary.parameters.filter { it.declaration != null }.map { it.name }
+        val duplicates = properties.map { StringHelper.ensureVariableNameWithPrivateModifier(it.name, it.isPrivate) }
+            .filter { it in declaredNames }
+        check(duplicates.isEmpty()) {
+            "The primary constructor already declares these properties: $duplicates"
+        }
+    }
+
+    /**
      * The class contains methods to create a new [ClassBuilder] instance for a specific class.
      */
     companion object {
+
+        /**
+         * Matches the initializer of a redirecting constructor, like `this(1)` or `this.named(1)`.
+         */
+        private val REDIRECTING_INITIALIZER = Regex("""^\s*this(\.\w+)?\(""")
 
         /**
          * Create a new [ClassBuilder] instance for a normal dart class.

@@ -5,6 +5,7 @@ import net.theevilreaper.dartpoet.annotation.AnnotationSpec
 import net.theevilreaper.dartpoet.code.CodeBlock
 import net.theevilreaper.dartpoet.enum.EnumEntrySpec
 import net.theevilreaper.dartpoet.constructor.ConstructorBase
+import net.theevilreaper.dartpoet.constructor.primary.PrimaryConstructorSpec
 import net.theevilreaper.dartpoet.function.FunctionSpec
 import net.theevilreaper.dartpoet.meta.GenericMethods
 import net.theevilreaper.dartpoet.meta.SpecData
@@ -43,6 +44,7 @@ class ClassBuilder internal constructor(
     internal val constantStack: MutableSet<ConstantPropertySpec> = mutableSetOf()
     internal val typedefs: MutableList<AbstractTypeDef<*>> = mutableListOf()
     internal var superClass: TypeName? = null
+    internal var primaryConstructor: PrimaryConstructorSpec? = null
     internal val mixins: MutableList<TypeName> = mutableListOf()
     internal val interfaces: MutableList<TypeName> = mutableListOf()
     internal val onTypes: MutableList<TypeName> = mutableListOf()
@@ -306,6 +308,26 @@ class ClassBuilder internal constructor(
     fun operators(vararg operators: DartOperatorSpec) = apply {
         this.operatorStack += operators
     }
+
+    /**
+     * Set the primary constructor, which is written in the header of the class.
+     * It requires Dart 3.13 or newer.
+     * @param primaryConstructor the primary constructor to set
+     * @return the given instance of an [ClassBuilder]
+     * @since 2.9.0
+     */
+    fun primaryConstructor(primaryConstructor: PrimaryConstructorSpec) = apply {
+        this.primaryConstructor = primaryConstructor
+    }
+
+    /**
+     * Set the primary constructor over a lambda reference.
+     * It requires Dart 3.13 or newer.
+     * @param primaryConstructor the primary constructor to set
+     * @return the given instance of an [ClassBuilder]
+     * @since 2.9.0
+     */
+    fun primaryConstructor(primaryConstructor: () -> PrimaryConstructorSpec) = this.primaryConstructor(primaryConstructor())
 
     /**
      * Add a [ConstructorSpec] to the class builder.
