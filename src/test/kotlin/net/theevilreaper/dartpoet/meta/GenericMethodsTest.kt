@@ -6,8 +6,12 @@ import net.theevilreaper.dartpoet.clazz.ClassType
 import net.theevilreaper.dartpoet.enum.EnumBuilder
 import net.theevilreaper.dartpoet.function.FunctionBuilder
 import net.theevilreaper.dartpoet.extension.ExtensionBuilder
+import net.theevilreaper.dartpoet.extension.type.ExtensionTypeBuilder
+import net.theevilreaper.dartpoet.extension.type.ExtensionTypeSpec
 import net.theevilreaper.dartpoet.mixin.MixinBuilder
+import net.theevilreaper.dartpoet.parameter.ParameterSpec
 import net.theevilreaper.dartpoet.type.ClassName
+import net.theevilreaper.dartpoet.type.INTEGER
 import net.theevilreaper.dartpoet.type.TypeVariableName
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.params.ParameterizedTest
@@ -25,7 +29,8 @@ class GenericMethodsTest {
             EnumBuilder("TestEnum"),
             MixinBuilder("TestMixin"),
             FunctionBuilder("testFunc"),
-            ExtensionBuilder(name = "TestExt", extClass = ClassName("Object"))
+            ExtensionBuilder(name = "TestExt", extClass = ClassName("Object")),
+            ExtensionTypeSpec.builder("TestExtType", ParameterSpec.positional("value", INTEGER).build())
         )
     }
 
@@ -35,6 +40,7 @@ class GenericMethodsTest {
         is MixinBuilder -> builder.genericCasts.map { TypeVariableName.renderDeclaration(it) }
         is FunctionBuilder -> builder.genericCasts.map { TypeVariableName.renderDeclaration(it) }
         is ExtensionBuilder -> builder.genericTypes.map { TypeVariableName.renderDeclaration(it) }
+        is ExtensionTypeBuilder -> builder.genericCasts.map { TypeVariableName.renderDeclaration(it) }
         else -> error("Unknown builder: $builder")
     }
 

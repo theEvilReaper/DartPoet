@@ -2,6 +2,7 @@ package net.theevilreaper.dartpoet.meta
 
 import net.theevilreaper.dartpoet.type.ClassName
 import net.theevilreaper.dartpoet.type.TypeName
+import net.theevilreaper.dartpoet.type.TypeVariableName
 import net.theevilreaper.dartpoet.type.asClassName
 import net.theevilreaper.dartpoet.type.asTypeName
 import java.lang.reflect.Type
@@ -12,6 +13,8 @@ import kotlin.reflect.KClass
  *
  * Implemented by builders such as `ClassBuilder`, `EnumBuilder`, and `MixinBuilder`
  * to offer a consistent, fluent API for configuring type parameters with or without bounds.
+ *
+ * Only [genericCasts] has to be implemented, all other methods are based on it.
  *
  * @param T the concrete builder type for fluent method chaining
  * @author theEvilReaper
@@ -25,7 +28,7 @@ interface GenericMethods<T> {
      * @param typeName the type name to add
      * @return this builder instance
      */
-    fun genericCast(typeName: TypeName): T
+    fun genericCast(typeName: TypeName): T = genericCasts(typeName)
 
     /**
      * Adds multiple generic type parameters as [TypeName] instances.
@@ -41,7 +44,7 @@ interface GenericMethods<T> {
      * @param name the type parameter name (e.g. "T", "Item", or "Result")
      * @return this builder instance
      */
-    fun generic(name: String): T
+    fun generic(name: String): T = genericCasts(TypeVariableName(name))
 
     /**
      * Adds a generic type parameter from a [ClassName].
@@ -49,7 +52,7 @@ interface GenericMethods<T> {
      * @param type the class name representing the type parameter
      * @return this builder instance
      */
-    fun generic(type: ClassName): T
+    fun generic(type: ClassName): T = genericCasts(type)
 
     /**
      * Adds a generic type parameter from a Java reflection [Type].
@@ -57,7 +60,7 @@ interface GenericMethods<T> {
      * @param type the reflection type to convert and add
      * @return this builder instance
      */
-    fun generic(type: Type): T
+    fun generic(type: Type): T = genericCasts(type.asTypeName())
 
     /**
      * Adds a generic type parameter from a Kotlin [KClass].
@@ -65,7 +68,7 @@ interface GenericMethods<T> {
      * @param type the Kotlin class to convert and add
      * @return this builder instance
      */
-    fun generic(type: KClass<*>): T
+    fun generic(type: KClass<*>): T = genericCasts(type.asClassName())
 
     /**
      * Adds a generic type parameter from a Java [Class].
@@ -73,7 +76,7 @@ interface GenericMethods<T> {
      * @param type the Java class to convert and add
      * @return this builder instance
      */
-    fun generic(type: Class<*>): T
+    fun generic(type: Class<*>): T = genericCasts(type.asClassName())
 
     /**
      * Adds a bounded generic type parameter, such as `<T extends Comparable>`.
@@ -82,7 +85,7 @@ interface GenericMethods<T> {
      * @param bound the upper bound that the type parameter must satisfy
      * @return this builder instance
      */
-    fun generic(name: String, bound: TypeName): T
+    fun generic(name: String, bound: TypeName): T = genericCasts(TypeVariableName(name, bound))
 
     /**
      * Adds a bounded generic type parameter using a [ClassName] bound.
