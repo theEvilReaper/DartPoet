@@ -12,7 +12,7 @@ import net.theevilreaper.dartpoet.util.escapeIfNecessary
 import net.theevilreaper.dartpoet.util.parameter.ParameterData
 
 /**
- * The [PrimaryConstructorSpec] represents a primary constructor, which is written in the header of a class.
+ * The [PrimaryConstructorSpec] represents a primary constructor, which is written in the header of a class or an enum.
  * It requires Dart 3.13 or newer.
  * More information can be found in the [documentation](https://dart.dev/language/primary-constructors) from dart.
  * @param builder the builder which contains the data

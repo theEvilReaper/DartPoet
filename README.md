@@ -23,9 +23,9 @@ The generated code uses blank lines the same way as `dart format`. Long lines ma
 > [!NOTE]
 > **Roadmap & Dart 3 Support:**  
 > Most Dart 3.0+ features are now natively supported, including Record Types, Extension Types, the combined
-> `mixin class` declaration, Dart 3.12's private named parameters, primary constructors for classes and pattern
-> matching. Patterns can be used in `switch` statements and expressions, `if`-case statements, pattern declarations and
-> assignments, and `for`-in loops.
+> `mixin class` declaration, Dart 3.12's private named parameters, primary constructors and pattern matching. Patterns
+> can be used in `switch` statements and expressions, `if`-case statements, pattern declarations and assignments, and
+> `for`-in loops.
 
 > [!WARNING]
 >

@@ -32,6 +32,7 @@ internal class EnumWriter : Writeable<EnumSpec>, DocumentationAppender {
         spec.annotations.emitAnnotations(writer, inLineAnnotations = false)
         writeEnumHeader(spec, writer)
         writeGenericArguments(spec, writer)
+        spec.primaryConstructor?.writeHeader(writer)
         writeInheritance(spec, writer)
         writeEnumBody(spec, writer)
     }
@@ -54,6 +55,7 @@ internal class EnumWriter : Writeable<EnumSpec>, DocumentationAppender {
     private fun writeEnumBody(spec: EnumSpec, writer: CodeWriter) = writer.emitTypeBody(
         constants = spec.constants,
         properties = spec.properties,
+        primaryConstructor = spec.primaryConstructor,
         constructors = spec.constructors,
         functions = spec.functions,
         operators = spec.operators,
