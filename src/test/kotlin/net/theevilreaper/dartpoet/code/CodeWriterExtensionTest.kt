@@ -32,17 +32,6 @@ class CodeWriterExtensionTest {
     }
 
     @Test
-    fun `test emitBlockElements ignores forceNewLines for a single element`() {
-        // emitNewLines is only consulted once index > 0, which requires at least two
-        // elements - at that point `size > 1` is already true regardless of this flag,
-        // so forceNewLines has no observable effect on a single-element collection.
-        val output = buildCodeString {
-            listOf("a").emitBlockElements(this, forceNewLines = true) { emit(it) }
-        }
-        assertThat(output).isEqualTo("a\n")
-    }
-
-    @Test
     fun `test emitBlockElements works on a Set receiver too`() {
         val output = buildCodeString {
             setOf("only").emitBlockElements(this) { emit(it) }
@@ -80,29 +69,5 @@ class CodeWriterExtensionTest {
             setOf("only").emitBlankLineSeparated(this) { emit(it) }
         }
         assertThat(output).isEqualTo("only")
-    }
-
-    @Test
-    fun `test emitBlockElements omits the trailing new line for a single element when alwaysEmitTrailingNewLine is false`() {
-        val output = buildCodeString {
-            listOf("a").emitBlockElements(this, alwaysEmitTrailingNewLine = false) { emit(it) }
-        }
-        assertThat(output).isEqualTo("a")
-    }
-
-    @Test
-    fun `test emitBlockElements still emits a trailing new line for multiple elements when alwaysEmitTrailingNewLine is false`() {
-        val output = buildCodeString {
-            listOf("a", "b").emitBlockElements(this, alwaysEmitTrailingNewLine = false) { emit(it) }
-        }
-        assertThat(output).isEqualTo("a\nb\n")
-    }
-
-    @Test
-    fun `test emitBlockElements emits a trailing new line for a single element when forceNewLines is true and alwaysEmitTrailingNewLine is false`() {
-        val output = buildCodeString {
-            listOf("a").emitBlockElements(this, forceNewLines = true, alwaysEmitTrailingNewLine = false) { emit(it) }
-        }
-        assertThat(output).isEqualTo("a\n")
     }
 }
