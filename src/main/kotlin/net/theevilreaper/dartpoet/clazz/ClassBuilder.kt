@@ -321,15 +321,6 @@ class ClassBuilder internal constructor(
     }
 
     /**
-     * Set the primary constructor over a lambda reference.
-     * It requires Dart 3.13 or newer.
-     * @param primaryConstructor the primary constructor to set
-     * @return the given instance of an [ClassBuilder]
-     * @since 2.9.0
-     */
-    fun primaryConstructor(primaryConstructor: () -> PrimaryConstructorSpec) = this.primaryConstructor(primaryConstructor())
-
-    /**
      * Add a [ConstructorSpec] to the class builder.
      * @param constructor the constructor to add
      * @return the given instance of an [ClassBuilder]

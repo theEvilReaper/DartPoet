@@ -40,15 +40,6 @@ class PrimaryConstructorBuilder internal constructor(
     }
 
     /**
-     * Add a [ParameterSpec] to the constructor via lambda reference.
-     * @param parameter the lambda reference to the parameter
-     * @return the given instance of an [PrimaryConstructorBuilder]
-     */
-    fun parameter(parameter: () -> ParameterSpec) = apply {
-        this.parameters += parameter()
-    }
-
-    /**
      * Add an array of [ParameterSpec] to the constructor.
      * @param parameters the parameters to add
      * @return the given instance of an [PrimaryConstructorBuilder]
