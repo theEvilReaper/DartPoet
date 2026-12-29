@@ -6,16 +6,9 @@ import net.theevilreaper.dartpoet.clazz.ClassType
 import net.theevilreaper.dartpoet.clazz.ClassSpec
 import net.theevilreaper.dartpoet.code.*
 import net.theevilreaper.dartpoet.code.emitAnnotations
-import net.theevilreaper.dartpoet.code.emitConstructors
-import net.theevilreaper.dartpoet.code.emitFunctions
-import net.theevilreaper.dartpoet.code.emitOperators
-import net.theevilreaper.dartpoet.enum.EnumEntrySpec
 import net.theevilreaper.dartpoet.util.*
-import net.theevilreaper.dartpoet.util.CURLY_CLOSE
-import net.theevilreaper.dartpoet.util.CURLY_OPEN
 import net.theevilreaper.dartpoet.util.EMPTY_STRING
 import net.theevilreaper.dartpoet.util.NEW_LINE
-import net.theevilreaper.dartpoet.util.SEMICOLON
 
 /**
  * The [ClassWriter] contains the logic to write a [ClassSpec] to a [CodeWriter].
@@ -46,24 +39,11 @@ internal class ClassWriter : Writeable<ClassSpec>, DocumentationAppender {
         writeInheritance(spec, writer)
 
         if (spec.hasNoContent) {
-            writeEmptyBody(spec, writer)
+            writer.emitEmptyTypeBody(spec.endsWithNewLine)
             return
         }
 
         writeClassBody(spec, writer)
-    }
-
-    /**
-     * Writes an empty `{}` body for a class which has no content to generate.
-     * @param spec the [ClassSpec] which has no content
-     * @param writer the [CodeWriter] to write the empty body to
-     */
-    private fun writeEmptyBody(spec: ClassSpec, writer: CodeWriter) {
-        writer.emit("$CURLY_OPEN$CURLY_CLOSE")
-
-        if (spec.endsWithNewLine) {
-            writer.emit(NEW_LINE)
-        }
     }
 
     /**
@@ -72,64 +52,17 @@ internal class ClassWriter : Writeable<ClassSpec>, DocumentationAppender {
      * @param spec the [ClassSpec] which contains the body content
      * @param writer the [CodeWriter] to write the body to
      */
-    private fun writeClassBody(spec: ClassSpec, writer: CodeWriter) {
-        writer.emit("{$NEW_LINE")
-        writer.emit(NEW_LINE)
-        writer.indent()
-
+    private fun writeClassBody(spec: ClassSpec, writer: CodeWriter) = writer.emitTypeBody(
+        constants = spec.constantStack,
+        typeDefs = spec.typeDefs,
+        properties = spec.properties,
+        constructors = spec.constructors,
+        functions = spec.functions,
+        operators = spec.operators,
+        endsWithNewLine = spec.endsWithNewLine
+    ) {
         if (spec.isEnum) {
-            spec.enumPropertyStack.emit(writer)
-
-            if (!spec.hasNoContent) {
-                writer.emit(SEMICOLON)
-                writer.emit(NEW_LINE)
-            }
-        }
-
-        if (spec.isEnum && spec.enumPropertyStack.isNotEmpty()) {
-            writer.emit(NEW_LINE)
-        }
-
-        spec.constantStack.emitConstants(writer)
-
-        if (spec.constantStack.isNotEmpty()) {
-            writer.emit(NEW_LINE)
-        }
-
-        spec.typeDefs.emitTypeDefs(writer)
-
-        if (spec.typeDefs.isNotEmpty()) {
-            writer.emit(NEW_LINE)
-        }
-
-        spec.properties.emitProperties(writer)
-
-        if (spec.properties.isNotEmpty()) {
-            writer.emit(NEW_LINE)
-        }
-
-        spec.constructors.emitConstructors(writer)
-
-        if (spec.constructors.isNotEmpty()) {
-            writer.emit(NEW_LINE)
-        }
-
-        spec.functions.emitFunctions(writer)
-
-        if (spec.functions.isNotEmpty() && spec.operators.isNotEmpty()) {
-            writer.emit(NEW_LINE)
-            writer.emit(NEW_LINE)
-        }
-        spec.operators.emitOperators(writer)
-
-        writer.unindent()
-        if (spec.functions.isNotEmpty() || spec.operators.isNotEmpty()) {
-            writer.emit(NEW_LINE)
-        }
-        writer.emit("}")
-
-        if (spec.endsWithNewLine) {
-            writer.emit(NEW_LINE)
+            writer.emitEnumEntries(spec.enumPropertyStack, endsWithSemicolon = !spec.hasNoContent)
         }
     }
 
@@ -197,25 +130,5 @@ internal class ClassWriter : Writeable<ClassSpec>, DocumentationAppender {
         writer.emitTypeClause("with", spec.mixins)
         writer.emitTypeClause("on", spec.onTypes)
         writer.emitTypeClause("implements", spec.interfaces)
-    }
-
-    /**
-     * Writes each [EnumEntrySpec] in the receiver list.
-     * Separates entries with a comma and a newline. Does nothing if the list is empty.
-     * @param codeWriter the [CodeWriter] to write the entries to
-     * @param emitBlock the block used to write a single entry (defaults to [EnumEntrySpec.write])
-     */
-    private fun List<EnumEntrySpec>.emit(
-        codeWriter: CodeWriter,
-        emitBlock: (EnumEntrySpec) -> Unit = { it.write(codeWriter) }
-    ) {
-        if (isEmpty()) return
-        forEachIndexed { index, enumPropertySpec ->
-            emitBlock(enumPropertySpec)
-            if (index < size - 1) {
-                codeWriter.emit(",")
-                codeWriter.emit(NEW_LINE)
-            }
-        }
     }
 }
