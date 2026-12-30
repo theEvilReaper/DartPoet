@@ -11,6 +11,7 @@ import net.theevilreaper.dartpoet.type.ClassName
 import net.theevilreaper.dartpoet.type.TypeName
 import net.theevilreaper.dartpoet.type.asTypeName
 import net.theevilreaper.dartpoet.util.ALLOWED_CONST_MODIFIERS
+import net.theevilreaper.dartpoet.util.MODIFIER_ORDER
 import net.theevilreaper.dartpoet.util.NON_ABSTRACT_PROPERTY_MODIFIERS
 import net.theevilreaper.dartpoet.util.toImmutableList
 import net.theevilreaper.dartpoet.util.toImmutableSet
@@ -46,8 +47,7 @@ class PropertySpec internal constructor(
                 }
             }
         }.filter { it != DartModifier.PRIVATE && it != DartModifier.PUBLIC }
-        // Dart requires that abstract is the first modifier
-        .sortedByDescending { it == DartModifier.ABSTRACT }
+        .sortedBy { MODIFIER_ORDER.indexOf(it) }
         .toImmutableSet()
     internal val isAbstract: Boolean = DartModifier.ABSTRACT in modifiers
     internal val hasModifiers: Boolean = modifiers.isNotEmpty()
