@@ -10,5 +10,13 @@
     ":label(renovate)",
     ":enableVulnerabilityAlerts"
   ],
-  "rebaseWhen": "conflicted"
+  "rebaseWhen": "conflicted",
+  "minimumReleaseAge": "7 days",
+  "packageRules": [
+    {
+      "description": "Java versions have no release date, so Renovate would wait forever",
+      "matchDatasources": ["java-version"],
+      "minimumReleaseAge": null
+    }
+  ]
 }
