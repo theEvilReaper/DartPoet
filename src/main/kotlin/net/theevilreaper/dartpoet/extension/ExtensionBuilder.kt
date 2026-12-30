@@ -2,6 +2,7 @@ package net.theevilreaper.dartpoet.extension
 
 import net.theevilreaper.dartpoet.code.CodeBlock
 import net.theevilreaper.dartpoet.function.FunctionSpec
+import net.theevilreaper.dartpoet.meta.FunctionMethods
 import net.theevilreaper.dartpoet.meta.GenericMethods
 import net.theevilreaper.dartpoet.operator.DartOperatorSpec
 import net.theevilreaper.dartpoet.type.TypeName
@@ -16,7 +17,8 @@ import net.theevilreaper.dartpoet.type.TypeName
 class ExtensionBuilder(
     val name: String? = null,
     val extClass: TypeName,
-) : GenericMethods<ExtensionBuilder> {
+) : GenericMethods<ExtensionBuilder>,
+    FunctionMethods<ExtensionBuilder> {
     internal var genericTypes: MutableList<TypeName> = mutableListOf()
     internal var endWithNewLine: Boolean = false
     internal val functionStack: MutableList<FunctionSpec> = mutableListOf()
@@ -35,48 +37,12 @@ class ExtensionBuilder(
     }
 
     /**
-     * Adds a new [FunctionSpec] to the extension.
-     * @param function the function to add
-     * @return the current builder instance
-     */
-    fun function(function: FunctionSpec) = apply {
-        this.functionStack += function
-    }
-
-    /**
-     * Adds a new [FunctionSpec] to the extension using a lambda expression.
-     * @param function a lambda expression that creates the function to add
-     * @return the current builder instance
-     */
-    fun function(function: () -> FunctionSpec) = apply {
-        this.functionStack += function()
-    }
-
-    /**
      * Adds multiple [FunctionSpec] instances to the extension.
      * @param functions zhe functions to add
      * @return the current builder instance
      */
-    fun functions(vararg functions: FunctionSpec) = apply {
+    override fun functions(vararg functions: FunctionSpec) = apply {
         this.functionStack += functions
-    }
-
-    /**
-     * Adds a new [DartOperatorSpec] to the extension.
-     * @param operator the operator to add
-     * @return the current builder instance
-     */
-    fun operator(operator: DartOperatorSpec) = apply {
-        this.operatorStack += operator
-    }
-
-    /**
-     * Adds a new [DartOperatorSpec] to the extension using a lambda expression.
-     * @param operator a lambda expression that creates the operator to add
-     * @return the current builder instance
-     */
-    fun operator(operator: () -> DartOperatorSpec) = apply {
-        this.operatorStack += operator()
     }
 
     /**
@@ -84,7 +50,7 @@ class ExtensionBuilder(
      * @param operators the operators to add
      * @return the current builder instance
      */
-    fun operators(vararg operators: DartOperatorSpec) = apply {
+    override fun operators(vararg operators: DartOperatorSpec) = apply {
         this.operatorStack += operators
     }
 

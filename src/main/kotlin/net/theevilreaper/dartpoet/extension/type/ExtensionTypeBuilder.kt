@@ -4,7 +4,9 @@ import net.theevilreaper.dartpoet.DartModifier
 import net.theevilreaper.dartpoet.annotation.AnnotationSpec
 import net.theevilreaper.dartpoet.code.CodeBlock
 import net.theevilreaper.dartpoet.function.FunctionSpec
+import net.theevilreaper.dartpoet.meta.FunctionMethods
 import net.theevilreaper.dartpoet.meta.GenericMethods
+import net.theevilreaper.dartpoet.meta.PropertyMethods
 import net.theevilreaper.dartpoet.meta.SpecData
 import net.theevilreaper.dartpoet.meta.SpecMethods
 import net.theevilreaper.dartpoet.operator.DartOperatorSpec
@@ -32,7 +34,10 @@ class ExtensionTypeBuilder internal constructor(
     val name: String,
     val representationParameter: ParameterSpec,
     vararg modifiers: DartModifier
-) : SpecMethods<ExtensionTypeBuilder>, GenericMethods<ExtensionTypeBuilder> {
+) : SpecMethods<ExtensionTypeBuilder>,
+    GenericMethods<ExtensionTypeBuilder>,
+    FunctionMethods<ExtensionTypeBuilder>,
+    PropertyMethods<ExtensionTypeBuilder> {
     internal val specData: SpecData = SpecData(*modifiers)
     internal val interfaces: MutableList<TypeName> = mutableListOf()
     internal val genericCasts: MutableList<TypeName> = mutableListOf()
@@ -98,56 +103,19 @@ class ExtensionTypeBuilder internal constructor(
         this.genericCasts += typeNames
     }
 
-    /**
-     * Add a [PropertySpec] to the builder. Extension types can only have static properties.
-     * @param property the property to add
-     * @return the given instance of an [ExtensionTypeBuilder]
-     */
-    fun property(property: PropertySpec) = apply {
-        this.properties += property
-    }
-
-    fun property(property: () -> PropertySpec) = apply {
-        this.properties += property()
-    }
-
-    fun properties(vararg properties: PropertySpec) = apply {
+    override fun properties(vararg properties: PropertySpec) = apply {
         this.properties += properties
     }
 
-    fun function(function: FunctionSpec) = apply {
-        this.functions += function
-    }
-
-    fun function(function: () -> FunctionSpec) = apply {
-        this.functions += function()
-    }
-
-    fun functions(vararg functions: FunctionSpec) = apply {
+    override fun functions(vararg functions: FunctionSpec) = apply {
         this.functions += functions
     }
 
-    fun operator(operator: DartOperatorSpec) = apply {
-        this.operators += operator
-    }
-
-    fun operator(operator: () -> DartOperatorSpec) = apply {
-        this.operators += operator()
-    }
-
-    fun operators(vararg operators: DartOperatorSpec) = apply {
+    override fun operators(vararg operators: DartOperatorSpec) = apply {
         this.operators += operators
     }
 
-    fun constant(constant: ConstantPropertySpec) = apply {
-        this.constants += constant
-    }
-
-    fun constant(constant: () -> ConstantPropertySpec) = apply {
-        this.constants += constant()
-    }
-
-    fun constants(vararg constants: ConstantPropertySpec) = apply {
+    override fun constants(vararg constants: ConstantPropertySpec) = apply {
         this.constants += constants
     }
 
