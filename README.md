@@ -22,7 +22,7 @@ The generated code uses blank lines the same way as `dart format`. Long lines ma
 
 If your project uses an older Dart version, set it on the file. Primary constructors are then written as normal fields
 and constructors. `build()` fails if the file contains another construct which is too new. Code inside a `CodeBlock` is
-not checked.
+not checked. Without a version nothing is checked and the code is written as described in the builders.
 
 ```kotlin
 DartFile.builder("point")
