@@ -31,6 +31,11 @@ internal class ParameterWriter : Writeable<ParameterSpec>, InitializerAppender<P
      * @param writeInitializer whether the parameter's initializer, if present, should be written
      */
     fun write(spec: ParameterSpec, writer: CodeWriter, writeInitializer: Boolean) {
+        val isNamed = spec.type == ParameterType.NAMED || spec.type == ParameterType.REQUIRED
+        if (isNamed && spec.name.startsWith(DartModifier.PRIVATE.identifier)) {
+            writer.requireFeature(LanguageFeature.PRIVATE_NAMED_PARAMETERS)
+        }
+
         spec.annotations.emitAnnotations(writer, endWithNewLine = false)
 
         if (spec.type == ParameterType.REQUIRED) {
