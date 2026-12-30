@@ -6,6 +6,7 @@ package net.theevilreaper.dartpoet
  * @since 1.1.0
  */
 enum class DartModifier(internal val identifier: String) {
+    @Deprecated("Dart has no public modifier. Everything without the PRIVATE modifier is public")
     PUBLIC(""),
     PRIVATE("_"),
     STATIC("static"),

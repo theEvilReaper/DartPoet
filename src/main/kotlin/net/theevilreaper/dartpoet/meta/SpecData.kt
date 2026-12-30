@@ -18,6 +18,6 @@ class SpecData private constructor(
     internal val annotations: MutableList<AnnotationSpec> = annotationData.annotations
 
     constructor(vararg modifiers: DartModifier) : this(AnnotationData(), ModifierData()) {
-        this.modifiers += modifiers
+        this.modifiers(*modifiers)
     }
 }

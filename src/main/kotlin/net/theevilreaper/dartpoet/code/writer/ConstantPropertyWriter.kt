@@ -23,7 +23,7 @@ internal class ConstantPropertyWriter : Writeable<ConstantPropertySpec>, Initial
      * @param writer the instance from the [CodeWriter] to append the data
      **/
     override fun write(spec: ConstantPropertySpec, writer: CodeWriter) {
-        val writeableModifiers = spec.modifiers.filter { it != DartModifier.PRIVATE && it != DartModifier.PUBLIC }
+        val writeableModifiers = spec.modifiers.filter { it != DartModifier.PRIVATE }
         val modifierString = StringHelper.concatData(writeableModifiers, separator = SPACE, postfix = SPACE) { it.identifier }
         writer.emit(modifierString)
 

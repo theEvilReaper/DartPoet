@@ -57,9 +57,9 @@ class EnumSpec internal constructor(
 
         entries.map { it.name }.checkNoDuplicates("enum entry name(s)")
 
-        val invalidModifiers = modifiers.filter { it != DartModifier.PUBLIC && it != DartModifier.PRIVATE }
+        val invalidModifiers = modifiers.filter { it != DartModifier.PRIVATE }
         check(invalidModifiers.isEmpty()) {
-            "Enums only support PUBLIC or PRIVATE modifiers, but got: $invalidModifiers"
+            "Enums only support the PRIVATE modifier, but got: $invalidModifiers"
         }
 
         if (primaryConstructor != null) {
