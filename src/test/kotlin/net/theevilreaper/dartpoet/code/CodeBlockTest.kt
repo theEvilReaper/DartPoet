@@ -6,6 +6,8 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.Arguments
 import org.junit.jupiter.params.provider.MethodSource
+import org.junit.jupiter.params.provider.ValueSource
+import java.util.Locale
 import java.util.stream.Stream
 
 @DisplayName("Test code block usage")
@@ -91,6 +93,20 @@ class CodeBlockTest {
     @MethodSource("numericLiterals")
     fun `test numeric literals`(value: Number, expected: String) {
         assertThat(CodeBlock.of("%L", value).toString()).isEqualTo(expected)
+    }
+
+    @DisplayName("Test that numbers do not depend on the system language")
+    @ParameterizedTest(name = "{0}")
+    @ValueSource(strings = ["de-DE", "sv-SE", "ar-EG", "fa-IR"])
+    fun `test numeric literals do not depend on the system language`(language: String) {
+        val systemLocale = Locale.getDefault()
+        try {
+            Locale.setDefault(Locale.forLanguageTag(language))
+            val block = CodeBlock.of("%L %L", -5, -1234.5)
+            assertThat(block.toString()).isEqualTo("-5 -1234.5")
+        } finally {
+            Locale.setDefault(systemLocale)
+        }
     }
 
     @DisplayName("Test that string placeholders escape the value for Dart")

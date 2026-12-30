@@ -1,5 +1,6 @@
 package net.theevilreaper.dartpoet.pattern
 
+import net.theevilreaper.dartpoet.code.CodeBlock
 import net.theevilreaper.dartpoet.util.dartStringLiteral
 
 /**
@@ -15,7 +16,7 @@ class LiteralPattern internal constructor(
     override fun toString(): String = when (value) {
         null -> "null"
         is Boolean -> value.toString()
-        is Number -> value.toString()
+        is Number -> CodeBlock.of("%L", value).toString()
         is String -> dartStringLiteral(value)
         else -> throw IllegalArgumentException("Unsupported literal pattern value: $value")
     }

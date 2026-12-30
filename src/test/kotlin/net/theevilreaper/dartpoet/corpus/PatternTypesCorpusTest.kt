@@ -7,6 +7,7 @@ import net.theevilreaper.dartpoet.parameter.ParameterSpec
 import net.theevilreaper.dartpoet.pattern.Pattern
 import net.theevilreaper.dartpoet.pattern.RelationalOperator
 import net.theevilreaper.dartpoet.type.ClassName
+import net.theevilreaper.dartpoet.type.DOUBLE
 import net.theevilreaper.dartpoet.type.INTEGER
 import net.theevilreaper.dartpoet.type.STRING
 import net.theevilreaper.dartpoet.type.TypeName
@@ -191,6 +192,35 @@ class PatternTypesCorpusTest {
             |  return switch (value) {
             |    (1 || 2)? => 'tiny',
             |    _ => 'other',
+            |  };
+            |}
+            |
+            """.trimMargin()
+        )
+    }
+
+    @Test
+    fun `test patterns with infinite numbers`() {
+        val body = CodeBlock.builder().add(
+            "return %L;",
+            CodeBlock.switchExpression("value") {
+                case(Pattern.literal(Double.POSITIVE_INFINITY), "'infinite'")
+                case(Pattern.literal(Double.NEGATIVE_INFINITY), "'negative infinite'")
+                caseDefault("'finite'")
+            }
+        ).build()
+
+        val file = DartFile.builder("infinite_number_patterns")
+            .function(switchFunction("describe", STRING, DOUBLE, body))
+            .build()
+
+        file.verifyDartOutput(
+            """
+            |String describe(double value) {
+            |  return switch (value) {
+            |    double.infinity => 'infinite',
+            |    double.negativeInfinity => 'negative infinite',
+            |    _ => 'finite',
             |  };
             |}
             |
