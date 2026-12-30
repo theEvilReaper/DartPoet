@@ -135,6 +135,22 @@ class ExtensionTypeSpecTest {
     }
 
     @Test
+    fun `test extension type with a whitespace in its names`() {
+        val value = ParameterSpec.positional("value", DOUBLE).build()
+        val nameException = assertThrows<IllegalStateException> {
+            ExtensionTypeSpec.builder("My Meters", value).build()
+        }
+        assertEquals("The extension type name can not be empty or contain whitespaces", nameException.message)
+        val constructorException = assertThrows<IllegalStateException> {
+            ExtensionTypeSpec.builder("Meters", value).constructorName("from value").build()
+        }
+        assertEquals(
+            "The extension type constructor name can not be empty or contain whitespaces",
+            constructorException.message
+        )
+    }
+
+    @Test
     fun `test validation throws on invalid representation parameter`() {
         val noTypeEx = assertThrows<IllegalStateException> {
             ExtensionTypeSpec.builder("Meters", ParameterSpec.positional("value").build()).build()
