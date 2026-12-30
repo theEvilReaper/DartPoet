@@ -2,7 +2,6 @@ package net.theevilreaper.dartpoet.constructor.primary
 
 import net.theevilreaper.dartpoet.code.CodeBlock
 import net.theevilreaper.dartpoet.code.CodeWriter
-import net.theevilreaper.dartpoet.code.LanguageFeature
 import net.theevilreaper.dartpoet.code.buildCodeString
 import net.theevilreaper.dartpoet.code.emitConstructorCode
 import net.theevilreaper.dartpoet.parameter.ParameterContext
@@ -53,7 +52,6 @@ class PrimaryConstructorSpec internal constructor(
      * @param writer the [CodeWriter] to write to
      */
     internal fun writeHeader(writer: CodeWriter) {
-        writer.requireFeature(LanguageFeature.PRIMARY_CONSTRUCTORS)
         if (named != null) {
             writer.emit(".")
             writer.emit(named)

@@ -160,8 +160,9 @@ class DartFileBuilder(
 
     /**
      * Set the language version of the project which uses the generated file.
-     * [build] fails if the file contains a feature which requires a newer version.
-     * The version doesn't change the generated code, and code inside a [CodeBlock] is not checked.
+     * For older versions, primary constructors are written as normal fields and constructors.
+     * [build] fails if the file contains another feature which requires a newer version.
+     * Code inside a [CodeBlock] is not checked.
      * Without a version nothing is checked.
      * @param languageVersion the language version to use
      * @return the current instance of [DartFileBuilder]

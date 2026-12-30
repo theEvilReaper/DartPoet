@@ -5,6 +5,7 @@ import net.theevilreaper.dartpoet.clazz.ClassType
 import net.theevilreaper.dartpoet.clazz.ClassSpec
 import net.theevilreaper.dartpoet.code.*
 import net.theevilreaper.dartpoet.code.emitAnnotations
+import net.theevilreaper.dartpoet.constructor.primary.PrimaryConstructorMembers
 import net.theevilreaper.dartpoet.util.*
 import net.theevilreaper.dartpoet.util.EMPTY_STRING
 import net.theevilreaper.dartpoet.util.NEW_LINE
@@ -30,34 +31,49 @@ internal class ClassWriter : Writeable<ClassSpec>, DocumentationAppender {
             return
         }
 
+        val typeName = StringHelper.ensureVariableNameWithPrivateModifier(spec.name, spec.modifiers.contains(PRIVATE))
+        val members = PrimaryConstructorMembers.of(
+            writer,
+            typeName,
+            spec.primaryConstructor,
+            isConst = spec.primaryConstructor?.isConst == true,
+            spec.properties,
+            spec.constructors
+        )
+
         emitDocumentation(spec.docs, writer)
         spec.annotations.emitAnnotations(writer, inLineAnnotations = false)
-        writeClassHeader(spec, writer)
+        writeClassHeader(spec, members, typeName, writer)
 
         writeGenericArguments(spec, writer)
-        spec.primaryConstructor?.writeHeader(writer)
+        members.primaryConstructor?.writeHeader(writer)
         writeInheritance(spec, writer)
 
-        if (spec.hasNoContent) {
-            writer.emitEmptyTypeBody(spec.endsWithNewLine, useSemicolon = spec.primaryConstructor != null)
+        if (spec.hasNoContent && members.constructors.isEmpty()) {
+            writer.emitEmptyTypeBody(spec.endsWithNewLine, useSemicolon = members.primaryConstructor != null)
             return
         }
 
-        writeClassBody(spec, writer)
+        writeClassBody(spec, members, writer)
     }
 
     /**
      * Writes the full `{ ... }` body of a class.
      * Includes enum entries, constants, properties, constructors and functions.
      * @param spec the [ClassSpec] which contains the body content
+     * @param members the members which depend on the primary constructor
      * @param writer the [CodeWriter] to write the body to
      */
-    private fun writeClassBody(spec: ClassSpec, writer: CodeWriter) = writer.emitTypeBody(
+    private fun writeClassBody(
+        spec: ClassSpec,
+        members: PrimaryConstructorMembers,
+        writer: CodeWriter
+    ) = writer.emitTypeBody(
         constants = spec.constantStack,
         typeDefs = spec.typeDefs,
-        properties = spec.properties,
-        primaryConstructor = spec.primaryConstructor,
-        constructors = spec.constructors,
+        properties = members.properties,
+        primaryConstructor = members.primaryConstructor,
+        constructors = members.constructors,
         functions = spec.functions,
         operators = spec.operators,
         endsWithNewLine = spec.endsWithNewLine
@@ -93,9 +109,16 @@ internal class ClassWriter : Writeable<ClassSpec>, DocumentationAppender {
     /**
      * The method contains the logic to write the dart class declaration for a [ClassSpec].
      * @param spec the [ClassSpec] which contains all data for a class
+     * @param members the members which depend on the primary constructor
+     * @param typeName the name of the class
      * @param writer the [CodeWriter] to write the class declaration
      */
-    private fun writeClassHeader(spec: ClassSpec, writer: CodeWriter) {
+    private fun writeClassHeader(
+        spec: ClassSpec,
+        members: PrimaryConstructorMembers,
+        typeName: String,
+        writer: CodeWriter
+    ) {
         val exclusiveModifier = when (spec.classType) {
             ClassType.CLASS, ClassType.ABSTRACT -> StringHelper.createModifierString(spec.modifiers.filter { it in EXCLUSIVE_CLASS_MODIFIERS })
             else -> EMPTY_STRING
@@ -111,11 +134,11 @@ internal class ClassWriter : Writeable<ClassSpec>, DocumentationAppender {
 
         writer.emitCode("%L", headerPrefix)
         writer.emitSpace()
-        if (spec.primaryConstructor?.isConst == true) {
+        if (members.primaryConstructor?.isConst == true) {
             writer.emit(CONST.identifier)
             writer.emitSpace()
         }
-        writer.emit(StringHelper.ensureVariableNameWithPrivateModifier(spec.name, spec.modifiers.contains(PRIVATE)))
+        writer.emit(typeName)
     }
 
     /**
