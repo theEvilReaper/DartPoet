@@ -34,6 +34,7 @@ import java.lang.reflect.Type
 import java.math.BigDecimal
 import java.text.DecimalFormat
 import java.text.DecimalFormatSymbols
+import java.util.Locale
 import kotlin.reflect.KClass
 
 /**
@@ -349,9 +350,7 @@ class CodeBlock private constructor(
 
         private fun formatNumericValue(o: Number): Any? {
             // No grouping, because digit separators (`1_000`) require Dart 3.6
-            val format = DecimalFormatSymbols().apply {
-                decimalSeparator = '.'
-            }
+            val format = DecimalFormatSymbols(Locale.ROOT)
 
             if (o !is Float && o !is Double) {
                 return DecimalFormat("0", format).format(o)
