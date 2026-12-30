@@ -2,7 +2,6 @@ package net.theevilreaper.dartpoet.code.writer
 
 import net.theevilreaper.dartpoet.DartModifier.ABSTRACT
 import net.theevilreaper.dartpoet.code.*
-import net.theevilreaper.dartpoet.code.DocumentationAppender
 import net.theevilreaper.dartpoet.function.FunctionType
 import net.theevilreaper.dartpoet.function.FunctionSpec
 import net.theevilreaper.dartpoet.function.MethodAccessorType
@@ -11,8 +10,6 @@ import net.theevilreaper.dartpoet.type.ParameterizedTypeName
 import net.theevilreaper.dartpoet.type.ParameterizedTypeName.Companion.parameterizedBy
 import net.theevilreaper.dartpoet.type.TypeName
 import net.theevilreaper.dartpoet.util.*
-import net.theevilreaper.dartpoet.util.EMPTY_STRING
-import net.theevilreaper.dartpoet.util.SEMICOLON
 import net.theevilreaper.dartpoet.util.parameter.ParameterData
 import java.util.concurrent.Future
 

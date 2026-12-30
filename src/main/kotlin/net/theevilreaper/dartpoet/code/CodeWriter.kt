@@ -24,7 +24,6 @@ package net.theevilreaper.dartpoet.code
 import net.theevilreaper.dartpoet.DartFile
 import net.theevilreaper.dartpoet.type.TypeName
 import net.theevilreaper.dartpoet.util.*
-import net.theevilreaper.dartpoet.util.NEW_LINE
 
 /**
  * Converts a given [CodeBlock] into a string representation.

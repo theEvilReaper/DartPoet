@@ -30,10 +30,6 @@ import net.theevilreaper.dartpoet.property.PropertySpec
 import net.theevilreaper.dartpoet.type.TypeName
 import net.theevilreaper.dartpoet.type.asTypeName
 import net.theevilreaper.dartpoet.util.*
-import net.theevilreaper.dartpoet.util.EMPTY_STRING
-import net.theevilreaper.dartpoet.util.escapeIfNecessary
-import net.theevilreaper.dartpoet.util.isOneOf
-import net.theevilreaper.dartpoet.util.toImmutableList
 import java.lang.reflect.Type
 import java.math.BigDecimal
 import java.text.DecimalFormat

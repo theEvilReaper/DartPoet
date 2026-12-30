@@ -19,8 +19,6 @@ import net.theevilreaper.dartpoet.type.TypeVariableName
 import net.theevilreaper.dartpoet.type.asTypeName
 import net.theevilreaper.dartpoet.util.*
 import net.theevilreaper.dartpoet.parameter.ParameterContext
-import net.theevilreaper.dartpoet.util.toImmutableList
-import net.theevilreaper.dartpoet.util.toImmutableSet
 import java.lang.reflect.Type
 import kotlin.reflect.KClass
 

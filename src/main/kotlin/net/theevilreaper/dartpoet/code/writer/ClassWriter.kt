@@ -4,10 +4,7 @@ import net.theevilreaper.dartpoet.DartModifier.*
 import net.theevilreaper.dartpoet.clazz.ClassType
 import net.theevilreaper.dartpoet.clazz.ClassSpec
 import net.theevilreaper.dartpoet.code.*
-import net.theevilreaper.dartpoet.code.emitAnnotations
 import net.theevilreaper.dartpoet.util.*
-import net.theevilreaper.dartpoet.util.EMPTY_STRING
-import net.theevilreaper.dartpoet.util.NEW_LINE
 
 /**
  * The [ClassWriter] contains the logic to write a [ClassSpec] to a [CodeWriter].

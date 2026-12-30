@@ -4,7 +4,6 @@ import net.theevilreaper.dartpoet.code.CodeWriter
 import net.theevilreaper.dartpoet.type.record.RecordEntry
 import net.theevilreaper.dartpoet.util.EMPTY_STRING
 import net.theevilreaper.dartpoet.util.RecordHelper
-import net.theevilreaper.dartpoet.util.toImmutableList
 import kotlin.reflect.KClass
 
 /**

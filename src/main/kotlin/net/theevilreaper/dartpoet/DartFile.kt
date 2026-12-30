@@ -17,9 +17,6 @@ import net.theevilreaper.dartpoet.property.PropertySpec
 import net.theevilreaper.dartpoet.spec.TypeSpec
 import net.theevilreaper.dartpoet.util.*
 import net.theevilreaper.dartpoet.property.consts.ConstantPropertySpec
-import net.theevilreaper.dartpoet.util.DART_FILE_ENDING
-import net.theevilreaper.dartpoet.util.isDartConventionFileName
-import net.theevilreaper.dartpoet.util.toImmutableList
 import java.io.IOException
 import java.io.OutputStreamWriter
 import java.lang.Appendable
