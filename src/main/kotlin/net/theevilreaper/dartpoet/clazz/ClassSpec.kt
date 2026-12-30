@@ -23,6 +23,8 @@ import net.theevilreaper.dartpoet.util.checkNoDuplicates
 import net.theevilreaper.dartpoet.util.toImmutableList
 import net.theevilreaper.dartpoet.util.toImmutableSet
 import net.theevilreaper.dartpoet.util.EXCLUSIVE_CLASS_MODIFIERS
+import net.theevilreaper.dartpoet.util.ALLOWED_CLASS_MODIFIERS
+import net.theevilreaper.dartpoet.util.hasAllowedModifiers
 
 /**
  * A [ClassBuilder] describes the actual content of the class.
@@ -119,6 +121,9 @@ class ClassSpec internal constructor(
         }
 
         if (classType == ClassType.CLASS || classType == ClassType.ABSTRACT) {
+            // The builder adds CLASS by itself, and ABSTRACT is only redundant on an abstract class
+            val impliedModifiers = if (isAbstract) setOf(DartModifier.CLASS, DartModifier.ABSTRACT) else setOf(DartModifier.CLASS)
+            hasAllowedModifiers(modifiers - impliedModifiers, ALLOWED_CLASS_MODIFIERS, "class")
             val exclusiveModifiers = modifiers.intersect(EXCLUSIVE_CLASS_MODIFIERS)
             check(exclusiveModifiers.size <= 1) {
                 "A class can only have one of these modifiers at the same time: $EXCLUSIVE_CLASS_MODIFIERS, but got: $exclusiveModifiers"
