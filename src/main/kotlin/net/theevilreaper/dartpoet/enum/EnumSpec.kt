@@ -61,8 +61,6 @@ class EnumSpec internal constructor(
             "Enums only support PUBLIC or PRIVATE modifiers, but got: $invalidModifiers"
         }
 
-        check(properties.none { it.isAbstract }) { "An enum can't have abstract properties" }
-
         if (primaryConstructor != null) {
             checkPrimaryConstructor(primaryConstructor)
         } else {
