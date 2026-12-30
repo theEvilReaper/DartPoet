@@ -25,7 +25,6 @@ class ParameterBuilder internal constructor(
     val typeName: TypeName?,
 ) : AnnotationMethods<ParameterBuilder> {
     internal val annotationData: AnnotationData = AnnotationData()
-    internal var named: Boolean = false
     internal var nullable: Boolean = false
     internal var coVariant: Boolean = false
     internal var isSuperParameter: Boolean = false
