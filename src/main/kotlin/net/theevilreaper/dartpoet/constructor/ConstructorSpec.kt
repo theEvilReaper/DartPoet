@@ -11,6 +11,8 @@ import net.theevilreaper.dartpoet.util.toImmutableSet
 import net.theevilreaper.dartpoet.parameter.ParameterChecker
 import net.theevilreaper.dartpoet.parameter.ParameterContext
 import net.theevilreaper.dartpoet.parameter.ParameterSpec
+import net.theevilreaper.dartpoet.util.ALLOWED_CONSTRUCTOR_MODIFIERS
+import net.theevilreaper.dartpoet.util.hasAllowedModifiers
 
 /**
  * The [ConstructorSpec] holds all information about a constructor in Dart.
@@ -36,6 +38,7 @@ class ConstructorSpec internal constructor(
     internal val docs = builder.docs.toImmutableList()
 
     init {
+        hasAllowedModifiers(modifiers, ALLOWED_CONSTRUCTOR_MODIFIERS, "constructor")
         ParameterChecker.checkNoDeclaringParameters(parameters)
         check(!isLambda) {
             "A generative constructor can't use the arrow syntax. Use a factory constructor instead"
