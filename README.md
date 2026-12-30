@@ -27,6 +27,15 @@ The generated code uses blank lines the same way as `dart format`. Long lines ma
 > can be used in `switch` statements and expressions, `if`-case statements, pattern declarations and assignments, and
 > `for`-in loops.
 
+Use `header` to add comments at the top of a file:
+
+```kotlin
+DartFile.builder("user")
+    .header("GENERATED CODE - DO NOT MODIFY BY HAND", "ignore_for_file: type=lint")
+    .type(userClass)
+    .build()
+```
+
 > [!WARNING]
 >
 > DartPoet is currently considered experimental. While the library can already

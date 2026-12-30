@@ -10,6 +10,7 @@ import net.theevilreaper.dartpoet.util.NEW_LINE
 internal class DartFileWriter : Writeable<DartFile>, DocumentationAppender {
 
     override fun write(spec: DartFile, writer: CodeWriter) {
+        emitHeader(spec.header, writer)
         emitDocumentation(spec.docs, writer)
         spec.annotations.forEach {
             it.write(writer, inline = false)
@@ -57,6 +58,17 @@ internal class DartFileWriter : Writeable<DartFile>, DocumentationAppender {
                 is ExtensionSpec -> declaration.write(writer)
             }
         }
+    }
+
+    /**
+     * Emits the given lines as comments, followed by a blank line.
+     * @param header the lines to write
+     * @param writer the [CodeWriter] instance to append the lines
+     */
+    private fun emitHeader(header: List<String>, writer: CodeWriter) {
+        if (header.isEmpty()) return
+        header.forEach { writer.emit("// $it".trimEnd() + NEW_LINE, nonWrapping = true) }
+        writer.emit(NEW_LINE)
     }
 
     /**
