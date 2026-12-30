@@ -11,6 +11,7 @@ import net.theevilreaper.dartpoet.type.ClassName
 import net.theevilreaper.dartpoet.type.TypeName
 import net.theevilreaper.dartpoet.type.asTypeName
 import net.theevilreaper.dartpoet.util.ALLOWED_CONST_MODIFIERS
+import net.theevilreaper.dartpoet.util.NON_ABSTRACT_PROPERTY_MODIFIERS
 import net.theevilreaper.dartpoet.util.toImmutableList
 import net.theevilreaper.dartpoet.util.toImmutableSet
 import net.theevilreaper.dartpoet.util.ALLOWED_PROPERTY_MODIFIERS
@@ -44,7 +45,11 @@ class PropertySpec internal constructor(
                     it.addAll(ALLOWED_CONST_MODIFIERS)
                 }
             }
-        }.filter { it != DartModifier.PRIVATE && it != DartModifier.PUBLIC }.toImmutableSet()
+        }.filter { it != DartModifier.PRIVATE && it != DartModifier.PUBLIC }
+        // Dart requires that abstract is the first modifier
+        .sortedByDescending { it == DartModifier.ABSTRACT }
+        .toImmutableSet()
+    internal val isAbstract: Boolean = DartModifier.ABSTRACT in modifiers
     internal val hasModifiers: Boolean = modifiers.isNotEmpty()
     internal val canEmitNullable: Boolean = nullable && type != null && !type!!.isNullable
 
@@ -55,6 +60,12 @@ class PropertySpec internal constructor(
         require(!(isConst && this.initBlock.isEmpty())) { "A const variable needs an init block" }
         require(!modifiers.contains(DartModifier.EXTERNAL) || this.initBlock.isEmpty()) { "An external property can't have an initializer" }
         require(!modifiers.contains(DartModifier.EXTERNAL) || !isConst) { "An external property can't be const" }
+        if (isAbstract) {
+            require(modifiers.none { it in NON_ABSTRACT_PROPERTY_MODIFIERS }) {
+                "An abstract property can't be static, late, const or external"
+            }
+            require(this.initBlock.isEmpty()) { "An abstract property can't have an initializer" }
+        }
     }
 
     /**
