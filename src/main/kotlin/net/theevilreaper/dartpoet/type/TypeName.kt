@@ -2,7 +2,6 @@ package net.theevilreaper.dartpoet.type
 
 import net.theevilreaper.dartpoet.code.CodeWriter
 import net.theevilreaper.dartpoet.code.buildCodeString
-import net.theevilreaper.dartpoet.util.NULLABLE_CHAR
 import java.lang.reflect.Type
 import kotlin.reflect.KClass
 
