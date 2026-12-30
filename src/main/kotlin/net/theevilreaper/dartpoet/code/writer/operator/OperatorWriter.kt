@@ -1,6 +1,5 @@
 package net.theevilreaper.dartpoet.code.writer.operator
 
-import net.theevilreaper.dartpoet.DartModifier
 import net.theevilreaper.dartpoet.code.CodeWriter
 import net.theevilreaper.dartpoet.code.DocumentationAppender
 import net.theevilreaper.dartpoet.code.Writeable
@@ -20,7 +19,7 @@ internal class OperatorWriter : Writeable<DartOperatorSpec>, DocumentationAppend
 
         writer.emitCode("%T", spec.returnType)
         writer.emitSpace()
-        writer.emitCode("%L", DartModifier.OPERATOR.identifier)
+        writer.emitCode("operator")
         writer.emitSpace()
         writer.emitCode("%L", spec.operator.symbol)
 

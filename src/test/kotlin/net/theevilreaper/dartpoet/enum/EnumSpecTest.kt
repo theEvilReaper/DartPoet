@@ -276,6 +276,6 @@ class EnumSpecTest {
                 .entry(EnumEntrySpec.builder("a").build())
                 .build()
         }
-        assertTrue(modifierEx.message!!.startsWith("Enums only support PUBLIC or PRIVATE modifiers"))
+        assertTrue(modifierEx.message!!.startsWith("Enums only support the PRIVATE modifier"))
     }
 }

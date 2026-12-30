@@ -59,9 +59,9 @@ class ExtensionTypeSpec internal constructor(
 
         constructorName?.checkValidName("extension type constructor")
 
-        val invalidModifiers = modifiers.filter { it != DartModifier.PUBLIC && it != DartModifier.PRIVATE }
+        val invalidModifiers = modifiers.filter { it != DartModifier.PRIVATE }
         check(invalidModifiers.isEmpty()) {
-            "An extension type can only have the PUBLIC or PRIVATE modifier, but got: $invalidModifiers"
+            "An extension type can only have the PRIVATE modifier, but got: $invalidModifiers"
         }
 
         check(representationParameter.typeName != null) {

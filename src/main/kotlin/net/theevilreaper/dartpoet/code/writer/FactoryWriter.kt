@@ -30,7 +30,7 @@ internal class FactoryWriter : DocumentationAppender {
             codeWriter.emit(DartModifier.CONST.identifier)
             codeWriter.emitSpace()
         }
-        codeWriter.emitCode("%L·%T", DartModifier.FACTORY.identifier, spec.typeName)
+        codeWriter.emitCode("factory·%T", spec.typeName)
 
         if (spec.hasNamedData) {
             codeWriter.emitCode(".%L", spec.named!!)

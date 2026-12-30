@@ -33,7 +33,7 @@ internal class ParameterWriter : Writeable<ParameterSpec>, InitializerAppender {
         spec.annotations.emitAnnotations(writer, endWithNewLine = false)
 
         if (spec.type == ParameterType.REQUIRED) {
-            writer.emit(DartModifier.REQUIRED.identifier)
+            writer.emit("required")
             writer.emitSpace()
         }
 

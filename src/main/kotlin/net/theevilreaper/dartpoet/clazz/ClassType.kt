@@ -11,8 +11,8 @@ import net.theevilreaper.dartpoet.DartModifier
 enum class ClassType(
     internal val keyword: String,
 ) {
-    CLASS(DartModifier.CLASS.identifier),
+    CLASS("class"),
     ABSTRACT(DartModifier.ABSTRACT.identifier),
     MIXIN(DartModifier.MIXIN.identifier),
-    ENUM(DartModifier.ENUM.identifier),
+    ENUM("enum"),
 }

@@ -49,7 +49,7 @@ class MixinSpec internal constructor(
 
     init {
         name.checkValidName("mixin")
-        val invalidModifiers = modifiers.filter { it != DartModifier.PUBLIC && it != DartModifier.PRIVATE && it != DartModifier.BASE }
+        val invalidModifiers = modifiers.filter { it != DartModifier.PRIVATE && it != DartModifier.BASE }
         check(invalidModifiers.isEmpty()) { "A mixin can only have the 'base' modifier, but got: $invalidModifiers" }
         onTypes.checkNoDuplicates("'on' type(s)")
         interfaces.checkNoDuplicates("interface type(s)")

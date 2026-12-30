@@ -289,7 +289,6 @@ class FunctionWriterTest {
     fun `write simple method without parameters`() {
         val writer = CodeWriter(StringBuilder())
         val method = FunctionSpec.builder("getName")
-            .modifier(DartModifier.PUBLIC)
             .returns(String::class)
             .addCode("return %C;", "test")
             .build()

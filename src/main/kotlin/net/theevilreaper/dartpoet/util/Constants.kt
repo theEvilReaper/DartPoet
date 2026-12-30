@@ -28,7 +28,7 @@ internal const val LESS_THAN_SIGN = "<"
 internal const val GREATER_THAN_SIGN = ">"
 
 internal val ALLOWED_FUNCTION_MODIFIERS =
-    setOf(DartModifier.PUBLIC, DartModifier.PRIVATE, DartModifier.STATIC, DartModifier.ABSTRACT, DartModifier.EXTERNAL)
+    setOf(DartModifier.PRIVATE, DartModifier.STATIC, DartModifier.ABSTRACT, DartModifier.EXTERNAL)
 internal val ALLOWED_PROPERTY_MODIFIERS =
     setOf(DartModifier.PRIVATE, DartModifier.FINAL, DartModifier.LATE, DartModifier.STATIC, DartModifier.CONST, DartModifier.CO_VARIANT, DartModifier.EXTERNAL, DartModifier.ABSTRACT)
 // The order in which Dart expects the modifiers of fields and methods
@@ -40,8 +40,8 @@ internal val ALLOWED_CLASS_CONST_MODIFIERS = setOf(DartModifier.CONST)
 internal val ALLOWED_CONST_MODIFIERS = setOf(DartModifier.STATIC, DartModifier.CONST)
 internal val EXCLUSIVE_CLASS_MODIFIERS = setOf(DartModifier.BASE, DartModifier.INTERFACE, DartModifier.FINAL, DartModifier.SEALED)
 internal val ALLOWED_CLASS_MODIFIERS =
-    setOf(DartModifier.PUBLIC, DartModifier.PRIVATE, DartModifier.MIXIN) + EXCLUSIVE_CLASS_MODIFIERS
-internal val ALLOWED_CONSTRUCTOR_MODIFIERS = setOf(DartModifier.PUBLIC, DartModifier.CONST, DartModifier.EXTERNAL)
+    setOf(DartModifier.PRIVATE, DartModifier.MIXIN) + EXCLUSIVE_CLASS_MODIFIERS
+internal val ALLOWED_CONSTRUCTOR_MODIFIERS = setOf(DartModifier.CONST, DartModifier.EXTERNAL)
 
 //RegEx
 private val namePattern: Regex = Regex("^[a-z]+(?:_[a-z]+)*$")

@@ -24,9 +24,9 @@ class StringHelperTest {
 
     @Test
     fun `test modifier concatenation`() {
-        val modifiers = setOf(DartModifier.CONST, DartModifier.FINAL, DartModifier.FACTORY)
+        val modifiers = setOf(DartModifier.CONST, DartModifier.FINAL, DartModifier.LATE)
         val result = StringHelper.concatData(modifiers, separator = SPACE) { it.identifier }
-        assertEquals("const final factory", result)
+        assertEquals("const final late", result)
         assertEquals(EMPTY_STRING, StringHelper.concatData<DartModifier>(emptySet()) { it.identifier })
     }
 

@@ -46,7 +46,7 @@ class PropertySpec internal constructor(
                     it.addAll(ALLOWED_CONST_MODIFIERS)
                 }
             }
-        }.filter { it != DartModifier.PRIVATE && it != DartModifier.PUBLIC }
+        }.filter { it != DartModifier.PRIVATE }
         .sortedBy { MODIFIER_ORDER.indexOf(it) }
         .toImmutableSet()
     internal val isAbstract: Boolean = DartModifier.ABSTRACT in modifiers
