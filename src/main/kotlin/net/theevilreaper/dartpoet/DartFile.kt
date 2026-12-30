@@ -31,6 +31,7 @@ class DartFile internal constructor(
     internal val annotations: List<AnnotationSpec> = builder.annotationData.annotations.toImmutableList()
     internal val types: List<TypeSpec> = builder.specTypes.toImmutableList()
     internal val extensions: List<ExtensionSpec> = builder.extensionStack.toImmutableList()
+    internal val header: List<String> = builder.header.toImmutableList()
     internal val docs: List<CodeBlock> = builder.docs.toImmutableList()
     internal val constants: Set<ConstantPropertySpec> = builder.constants.toImmutableSet()
     internal val properties: Set<PropertySpec> = builder.propertyStack.toImmutableSet()
@@ -159,6 +160,7 @@ class DartFile internal constructor(
         builder.propertyStack.addAll(this.properties)
         builder.functionStack.addAll(this.functions)
         builder.typeDefs.addAll(this.typeDefs)
+        builder.header.addAll(this.header)
         builder.docs.addAll(this.docs.toMutableList())
         builder.indent = this.indent
         return builder

@@ -17,6 +17,7 @@ import net.theevilreaper.dartpoet.util.isIndent
 class DartFileBuilder(
     val name: String
 ) : AnnotationMethods<DartFileBuilder> {
+    internal val header: MutableList<String> = mutableListOf()
     internal val docs: MutableList<CodeBlock> = mutableListOf()
     internal val specTypes: MutableList<TypeSpec> = mutableListOf()
     internal val directives: MutableList<Directive> = mutableListOf()
@@ -122,6 +123,18 @@ class DartFileBuilder(
      */
     fun directives(vararg directive: Directive) = apply {
         this.directives += directive
+    }
+
+    /**
+     * Add comment lines at the very top of the file, for example a hint that the file is generated
+     * or an `ignore_for_file` comment.
+     * The lines are written as they are, without placeholders. The `//` is added automatically.
+     * @param lines the lines to add
+     * @return the current instance of [DartFileBuilder]
+     * @since 2.9.0
+     */
+    fun header(vararg lines: String) = apply {
+        this.header += lines.flatMap { it.lines() }
     }
 
     /**
