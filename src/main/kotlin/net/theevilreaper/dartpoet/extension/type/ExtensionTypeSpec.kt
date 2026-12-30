@@ -17,6 +17,7 @@ import net.theevilreaper.dartpoet.spec.TypeSpec
 import net.theevilreaper.dartpoet.type.TypeName
 import net.theevilreaper.dartpoet.util.checkNoDuplicateOperators
 import net.theevilreaper.dartpoet.util.checkNoDuplicates
+import net.theevilreaper.dartpoet.util.checkValidName
 import net.theevilreaper.dartpoet.util.toImmutableList
 import net.theevilreaper.dartpoet.util.toImmutableSet
 
@@ -54,13 +55,9 @@ class ExtensionTypeSpec internal constructor(
 
     init {
         ParameterChecker.checkNoDeclaringParameters(listOf(representationParameter))
-        check(name.isNotBlank() && !name.contains(" ")) { "The extension type name can not be empty or contain whitespaces" }
+        name.checkValidName("extension type")
 
-        if (constructorName != null) {
-            check(constructorName.isNotBlank() && !constructorName.contains(" ")) {
-                "The extension type constructor name can not be empty or contain whitespaces"
-            }
-        }
+        constructorName?.checkValidName("extension type constructor")
 
         val invalidModifiers = modifiers.filter { it != DartModifier.PUBLIC && it != DartModifier.PRIVATE }
         check(invalidModifiers.isEmpty()) {

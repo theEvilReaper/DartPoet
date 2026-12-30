@@ -18,6 +18,7 @@ import net.theevilreaper.dartpoet.spec.TypeSpec
 import net.theevilreaper.dartpoet.type.TypeName
 import net.theevilreaper.dartpoet.util.checkNoDuplicateOperators
 import net.theevilreaper.dartpoet.util.checkNoDuplicates
+import net.theevilreaper.dartpoet.util.checkValidName
 import net.theevilreaper.dartpoet.util.toImmutableList
 import net.theevilreaper.dartpoet.util.toImmutableSet
 
@@ -51,7 +52,7 @@ class EnumSpec internal constructor(
         get() = properties.isEmpty() && constructors.isEmpty() && functions.isEmpty() && operators.isEmpty() && constants.isEmpty() && primaryConstructor?.hasCode != true
 
     init {
-        check(name.isNotBlank() && !name.contains(" ")) { "The enum name can not be empty or contain whitespaces" }
+        name.checkValidName("enum")
         check(entries.isNotEmpty()) { "An enum requires at least one enum entry" }
 
         entries.map { it.name }.checkNoDuplicates("enum entry name(s)")
