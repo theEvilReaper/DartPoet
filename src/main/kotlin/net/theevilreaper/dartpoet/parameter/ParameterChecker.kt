@@ -22,17 +22,4 @@ internal object ParameterChecker {
             "Only a primary constructor can have declaring parameters, but got: $declaring"
         }
     }
-
-    /**
-     * Checks if the given parameters are valid for a function.
-     * @param parameters the parameters to check
-     */
-    fun checkOptionalParameters(parameters: List<ParameterSpec>) {
-        if (parameters.isEmpty()) return
-        parameters.forEach {
-            require((it.isNullable || it.hasInitializer)) {
-                "Optional parameters must be nullable or have an initializer"
-            }
-        }
-    }
 }

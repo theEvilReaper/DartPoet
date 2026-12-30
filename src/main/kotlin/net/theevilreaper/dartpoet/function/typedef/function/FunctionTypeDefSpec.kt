@@ -22,7 +22,6 @@ class FunctionTypeDefSpec(
 
     init {
         ParameterChecker.checkNoDeclaringParameters(parameters)
-        ParameterChecker.checkOptionalParameters(parametersWithDefaults)
     }
 
     override fun writeRightHandSide(writer: CodeWriter) {
