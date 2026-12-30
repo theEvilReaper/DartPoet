@@ -14,7 +14,7 @@ import net.theevilreaper.dartpoet.util.StringHelper
  * @since 1.0.0
  * @author theEvilReaper
  */
-internal class ConstantPropertyWriter : Writeable<ConstantPropertySpec>, InitializerAppender<PropertyWriter> {
+internal class ConstantPropertyWriter : Writeable<ConstantPropertySpec>, InitializerAppender {
 
     /**
      * Writes the data from a provided [ConstantPropertySpec] to the given [CodeWriter] instance.
