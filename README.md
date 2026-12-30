@@ -20,6 +20,16 @@ constructors require Dart `3.13+`.
 The generated code uses blank lines the same way as `dart format`. Long lines may be wrapped differently, so run
 `dart format` on the generated files if you need the exact output of the formatter.
 
+If your project uses an older Dart version, set it on the file. `build()` then fails if the file contains a construct
+which is too new. Code inside a `CodeBlock` is not checked.
+
+```kotlin
+DartFile.builder("point")
+    .languageVersion(DartVersion(3, 10))
+    .type(pointClass)
+    .build()
+```
+
 > [!NOTE]
 > **Roadmap & Dart 3 Support:**  
 > Most Dart 3.0+ features are now natively supported, including Record Types, Extension Types, the combined
