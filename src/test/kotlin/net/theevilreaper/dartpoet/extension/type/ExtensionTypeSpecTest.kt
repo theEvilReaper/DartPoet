@@ -131,7 +131,7 @@ class ExtensionTypeSpecTest {
                 .modifier(DartModifier.ABSTRACT)
                 .build()
         }
-        assertTrue(modifierEx.message!!.startsWith("An extension type can only have the PUBLIC or PRIVATE modifier"))
+        assertTrue(modifierEx.message!!.startsWith("An extension type can only have the PRIVATE modifier"))
     }
 
     @Test

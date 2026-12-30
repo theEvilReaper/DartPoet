@@ -54,10 +54,10 @@ class PropertySpecTest {
             Arguments.of(
                 {
                     PropertySpec.builder("test", String::class)
-                        .modifier(DartModifier.REQUIRED)
+                        .modifier(DartModifier.SEALED)
                         .build()
                 },
-                "These modifiers [REQUIRED] are not allowed in a property context. Allowed modifiers: $ALLOWED_PROPERTY_MODIFIERS"
+                "These modifiers [SEALED] are not allowed in a property context. Allowed modifiers: $ALLOWED_PROPERTY_MODIFIERS"
             ),
             Arguments.of(
                 { PropertySpec.builder(EMPTY_STRING, String::class).build() },

@@ -29,4 +29,12 @@ class ModifierDataTest {
         this.modifierData.modifier(DartModifier.LATE)
         assertEquals(1, this.modifierData.modifiers.size)
     }
+
+    @Test
+    @Suppress("DEPRECATION")
+    fun `test public modifier is left out`() {
+        this.modifierData.modifier(DartModifier.PUBLIC)
+        this.modifierData.modifiers(DartModifier.PUBLIC, DartModifier.FINAL)
+        assertEquals(setOf(DartModifier.FINAL), this.modifierData.modifiers)
+    }
 }
