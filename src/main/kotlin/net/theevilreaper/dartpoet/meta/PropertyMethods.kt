@@ -6,7 +6,7 @@ import net.theevilreaper.dartpoet.property.consts.ConstantPropertySpec
 /**
  * Defines builder methods for declarations that can contain properties and constants.
  *
- * Only [properties] and [constants] with a vararg have to be implemented, all other methods are based on them.
+ * Only [properties] and [constants] with an [Iterable] have to be implemented, all other methods are based on them.
  *
  * @param T the concrete builder type for fluent method chaining
  * @author theEvilReaper
@@ -20,7 +20,7 @@ interface PropertyMethods<T> {
      * @param property the property to add
      * @return this builder instance
      */
-    fun property(property: PropertySpec): T = properties(property)
+    fun property(property: PropertySpec): T = properties(listOf(property))
 
     /**
      * Adds a property which is created by the given function.
@@ -28,7 +28,7 @@ interface PropertyMethods<T> {
      * @param property the function which creates the property
      * @return this builder instance
      */
-    fun property(property: () -> PropertySpec): T = properties(property())
+    fun property(property: () -> PropertySpec): T = properties(listOf(property()))
 
     /**
      * Adds multiple properties.
@@ -36,7 +36,7 @@ interface PropertyMethods<T> {
      * @param properties the properties to add
      * @return this builder instance
      */
-    fun properties(vararg properties: PropertySpec): T
+    fun properties(vararg properties: PropertySpec): T = properties(properties.asList())
 
     /**
      * Adds multiple properties.
@@ -44,7 +44,7 @@ interface PropertyMethods<T> {
      * @param properties the properties to add
      * @return this builder instance
      */
-    fun properties(properties: Iterable<PropertySpec>): T = properties(*properties.toList().toTypedArray())
+    fun properties(properties: Iterable<PropertySpec>): T
 
     /**
      * Adds a constant.
@@ -52,7 +52,7 @@ interface PropertyMethods<T> {
      * @param constant the constant to add
      * @return this builder instance
      */
-    fun constant(constant: ConstantPropertySpec): T = constants(constant)
+    fun constant(constant: ConstantPropertySpec): T = constants(listOf(constant))
 
     /**
      * Adds a constant which is created by the given function.
@@ -60,7 +60,7 @@ interface PropertyMethods<T> {
      * @param constant the function which creates the constant
      * @return this builder instance
      */
-    fun constant(constant: () -> ConstantPropertySpec): T = constants(constant())
+    fun constant(constant: () -> ConstantPropertySpec): T = constants(listOf(constant()))
 
     /**
      * Adds multiple constants.
@@ -68,7 +68,7 @@ interface PropertyMethods<T> {
      * @param constants the constants to add
      * @return this builder instance
      */
-    fun constants(vararg constants: ConstantPropertySpec): T
+    fun constants(vararg constants: ConstantPropertySpec): T = constants(constants.asList())
 
     /**
      * Adds multiple constants.
@@ -76,5 +76,5 @@ interface PropertyMethods<T> {
      * @param constants the constants to add
      * @return this builder instance
      */
-    fun constants(constants: Iterable<ConstantPropertySpec>): T = constants(*constants.toList().toTypedArray())
+    fun constants(constants: Iterable<ConstantPropertySpec>): T
 }

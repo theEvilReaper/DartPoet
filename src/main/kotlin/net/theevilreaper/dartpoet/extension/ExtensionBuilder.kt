@@ -41,7 +41,7 @@ class ExtensionBuilder(
      * @param functions zhe functions to add
      * @return the current builder instance
      */
-    override fun functions(vararg functions: FunctionSpec) = apply {
+    override fun functions(functions: Iterable<FunctionSpec>) = apply {
         this.functionStack += functions
     }
 
@@ -50,7 +50,7 @@ class ExtensionBuilder(
      * @param operators the operators to add
      * @return the current builder instance
      */
-    override fun operators(vararg operators: DartOperatorSpec) = apply {
+    override fun operators(operators: Iterable<DartOperatorSpec>) = apply {
         this.operatorStack += operators
     }
 

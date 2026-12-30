@@ -65,10 +65,10 @@ class ClassBuilder internal constructor(
     }
 
     /**
-     * Add an array of constant [PropertySpec] to the file.
-     * @param constants the array to add
+     * Add multiple constant [PropertySpec] to the file.
+     * @param constants the constants to add
      */
-    override fun constants(vararg constants: ConstantPropertySpec) = apply {
+    override fun constants(constants: Iterable<ConstantPropertySpec>) = apply {
         this.constantStack += constants
     }
 
@@ -243,29 +243,29 @@ class ClassBuilder internal constructor(
     }
 
     /**
-     * Add an array of [PropertySpec] to the class builder.
+     * Add multiple [PropertySpec] to the class builder.
      * @param properties the properties to add
      * @return the given instance of an [ClassBuilder]
      */
-    override fun properties(vararg properties: PropertySpec) = apply {
+    override fun properties(properties: Iterable<PropertySpec>) = apply {
         this.propertyStack += properties
     }
 
     /**
-     * Add an array of [FunctionSpec] to the class builder.
+     * Add multiple [FunctionSpec] to the class builder.
      * @param functions the functions to add
      * @return the given instance of an [ClassBuilder]
      */
-    override fun functions(vararg functions: FunctionSpec) = apply {
+    override fun functions(functions: Iterable<FunctionSpec>) = apply {
         this.functionStack += functions
     }
 
     /**
-     * Add an array of [DartOperatorSpec] to the class builder.
+     * Add multiple [DartOperatorSpec] to the class builder.
      * @param operators the operators to add
      * @return the given instance of an [ClassBuilder]
      */
-    override fun operators(vararg operators: DartOperatorSpec) = apply {
+    override fun operators(operators: Iterable<DartOperatorSpec>) = apply {
         this.operatorStack += operators
     }
 
@@ -324,7 +324,7 @@ class ClassBuilder internal constructor(
     }
 
     /**
-     * Add an array of [AnnotationSpec] to the class builder.
+     * Add multiple [AnnotationSpec] to the class builder.
      * @param annotations the annotations to add
      * @return the given instance of an [ClassBuilder]
      */
