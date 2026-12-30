@@ -6,7 +6,9 @@ import net.theevilreaper.dartpoet.code.CodeBlock
 import net.theevilreaper.dartpoet.constructor.ConstructorBase
 import net.theevilreaper.dartpoet.constructor.primary.PrimaryConstructorSpec
 import net.theevilreaper.dartpoet.function.FunctionSpec
+import net.theevilreaper.dartpoet.meta.FunctionMethods
 import net.theevilreaper.dartpoet.meta.GenericMethods
+import net.theevilreaper.dartpoet.meta.PropertyMethods
 import net.theevilreaper.dartpoet.meta.SpecData
 import net.theevilreaper.dartpoet.meta.SpecMethods
 import net.theevilreaper.dartpoet.operator.DartOperatorSpec
@@ -31,7 +33,10 @@ import kotlin.reflect.KClass
 class EnumBuilder internal constructor(
     val name: String,
     vararg modifiers: DartModifier
-) : SpecMethods<EnumBuilder>, GenericMethods<EnumBuilder> {
+) : SpecMethods<EnumBuilder>,
+    GenericMethods<EnumBuilder>,
+    FunctionMethods<EnumBuilder>,
+    PropertyMethods<EnumBuilder> {
     internal val classMetaData: SpecData = SpecData(*modifiers)
     internal val entries: MutableList<EnumEntrySpec> = mutableListOf()
     internal val properties: MutableList<PropertySpec> = mutableListOf()
@@ -104,15 +109,7 @@ class EnumBuilder internal constructor(
         this.genericCasts += typeNames
     }
 
-    fun property(property: PropertySpec) = apply {
-        this.properties += property
-    }
-
-    fun property(property: () -> PropertySpec) = apply {
-        this.properties += property()
-    }
-
-    fun properties(vararg properties: PropertySpec) = apply {
+    override fun properties(vararg properties: PropertySpec) = apply {
         this.properties += properties
     }
 
@@ -139,35 +136,15 @@ class EnumBuilder internal constructor(
         this.constructors += constructors
     }
 
-    fun function(function: FunctionSpec) = apply {
-        this.functions += function
-    }
-
-    fun function(function: () -> FunctionSpec) = apply {
-        this.functions += function()
-    }
-
-    fun functions(vararg functions: FunctionSpec) = apply {
+    override fun functions(vararg functions: FunctionSpec) = apply {
         this.functions += functions
     }
 
-    fun operator(operator: DartOperatorSpec) = apply {
-        this.operators += operator
-    }
-
-    fun operator(operator: () -> DartOperatorSpec) = apply {
-        this.operators += operator()
-    }
-
-    fun operators(vararg operators: DartOperatorSpec) = apply {
+    override fun operators(vararg operators: DartOperatorSpec) = apply {
         this.operators += operators
     }
 
-    fun constant(constant: ConstantPropertySpec) = apply {
-        this.constants += constant
-    }
-
-    fun constants(vararg constants: ConstantPropertySpec) = apply {
+    override fun constants(vararg constants: ConstantPropertySpec) = apply {
         this.constants += constants
     }
 

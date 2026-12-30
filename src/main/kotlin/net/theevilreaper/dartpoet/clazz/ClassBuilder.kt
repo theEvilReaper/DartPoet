@@ -7,7 +7,9 @@ import net.theevilreaper.dartpoet.enum.EnumEntrySpec
 import net.theevilreaper.dartpoet.constructor.ConstructorBase
 import net.theevilreaper.dartpoet.constructor.primary.PrimaryConstructorSpec
 import net.theevilreaper.dartpoet.function.FunctionSpec
+import net.theevilreaper.dartpoet.meta.FunctionMethods
 import net.theevilreaper.dartpoet.meta.GenericMethods
+import net.theevilreaper.dartpoet.meta.PropertyMethods
 import net.theevilreaper.dartpoet.meta.SpecData
 import net.theevilreaper.dartpoet.meta.SpecMethods
 import net.theevilreaper.dartpoet.operator.DartOperatorSpec
@@ -30,7 +32,10 @@ class ClassBuilder internal constructor(
     internal val name: String?,
     internal val classType: ClassType,
     vararg modifiers: DartModifier
-) : SpecMethods<ClassBuilder>, GenericMethods<ClassBuilder> {
+) : SpecMethods<ClassBuilder>,
+    GenericMethods<ClassBuilder>,
+    FunctionMethods<ClassBuilder>,
+    PropertyMethods<ClassBuilder> {
     internal val classMetaData: SpecData = SpecData(*modifiers)
     internal val constructorStack: MutableList<ConstructorBase> = mutableListOf()
     internal val propertyStack: MutableList<PropertySpec> = mutableListOf()
@@ -60,18 +65,10 @@ class ClassBuilder internal constructor(
     }
 
     /**
-     * Add a constant [PropertySpec] to the file.
-     * @param constant the property to add
-     */
-    fun constant(constant: ConstantPropertySpec) = apply {
-        this.constantStack += constant
-    }
-
-    /**
      * Add an array of constant [PropertySpec] to the file.
      * @param constants the array to add
      */
-    fun constants(vararg constants: ConstantPropertySpec) = apply {
+    override fun constants(vararg constants: ConstantPropertySpec) = apply {
         this.constantStack += constants
     }
 
@@ -246,68 +243,29 @@ class ClassBuilder internal constructor(
     }
 
     /**
-     * Add a [PropertySpec] to the class builder.
-     * @param propertySpec the property to add
-     * @return the given instance of an [ClassBuilder]
-     */
-    fun property(propertySpec: PropertySpec) = apply {
-        this.propertyStack += propertySpec
-    }
-
-    /**
-     * Add a [PropertySpec] to the class builder over a lambda reference.
-     * @param propertySpec the property to add
-     * @return the given instance of an [ClassBuilder]
-     */
-    fun property(propertySpec: () -> PropertySpec) = this.property(propertySpec())
-
-    /**
      * Add an array of [PropertySpec] to the class builder.
      * @param properties the properties to add
      * @return the given instance of an [ClassBuilder]
      */
-    fun properties(vararg properties: PropertySpec) = apply {
+    override fun properties(vararg properties: PropertySpec) = apply {
         this.propertyStack += properties
     }
 
     /**
-     * Add a [FunctionSpec] to the class builder.
-     * @param function the function to add
+     * Add an array of [FunctionSpec] to the class builder.
+     * @param functions the functions to add
      * @return the given instance of an [ClassBuilder]
      */
-    fun function(function: FunctionSpec) = apply {
-        this.functionStack += function
+    override fun functions(vararg functions: FunctionSpec) = apply {
+        this.functionStack += functions
     }
-
-    /**
-     * Add a [FunctionSpec] to the class builder over a lambda reference.
-     * @param function the function to add
-     * @return the given instance of an [ClassBuilder]
-     */
-    fun function(function: () -> FunctionSpec) = this.function(function())
-
-    /**
-     * Add a [DartOperatorSpec] to the class builder.
-     * @param operator the operator to add
-     * @return the given instance of an [ClassBuilder]
-     */
-    fun operator(operator: DartOperatorSpec) = apply {
-        this.operatorStack += operator
-    }
-
-    /**
-     * Add a [DartOperatorSpec] to the class builder over a lambda reference.
-     * @param operator the operator to add
-     * @return the given instance of an [ClassBuilder]
-     */
-    fun operator(operator: () -> DartOperatorSpec) = this.operator(operator())
 
     /**
      * Add an array of [DartOperatorSpec] to the class builder.
      * @param operators the operators to add
      * @return the given instance of an [ClassBuilder]
      */
-    fun operators(vararg operators: DartOperatorSpec) = apply {
+    override fun operators(vararg operators: DartOperatorSpec) = apply {
         this.operatorStack += operators
     }
 
@@ -337,6 +295,15 @@ class ClassBuilder internal constructor(
      * @return the given instance of an [ClassBuilder]
      */
     fun constructor(constructor: () -> ConstructorBase) = this.constructor(constructor())
+
+    /**
+     * Add an array of [ConstructorBase] to the class builder.
+     * @param constructors the constructors to add
+     * @return the given instance of an [ClassBuilder]
+     */
+    fun constructors(vararg constructors: ConstructorBase) = apply {
+        this.constructorStack += constructors
+    }
 
     /**
      * Add a [AnnotationSpec] to the class builder.
