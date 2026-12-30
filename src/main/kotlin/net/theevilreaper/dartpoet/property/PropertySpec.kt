@@ -29,15 +29,15 @@ import kotlin.reflect.KClass
 class PropertySpec internal constructor(
     builder: PropertyBuilder
 ) {
-    internal var name = builder.name
-    internal var type = builder.type
+    internal val name = builder.name
+    internal val type = builder.type
     internal val nullable = builder.nullable
-    internal var annotations: Set<AnnotationSpec> = builder.specData.annotations.toImmutableSet()
-    internal var initBlock: CodeBlock = builder.initBlock.build()
-    internal var isPrivate = builder.specData.modifiers.contains(DartModifier.PRIVATE)
-    internal var isConst = builder.specData.modifiers.contains(DartModifier.CONST)
+    internal val annotations: Set<AnnotationSpec> = builder.specData.annotations.toImmutableSet()
+    internal val initBlock: CodeBlock = builder.initBlock.build()
+    internal val isPrivate = builder.specData.modifiers.contains(DartModifier.PRIVATE)
+    internal val isConst = builder.specData.modifiers.contains(DartModifier.CONST)
     internal val docs = builder.docs.toImmutableList()
-    internal var modifiers: Set<DartModifier> = builder.specData.modifiers
+    internal val modifiers: Set<DartModifier> = builder.specData.modifiers
         .also {
             if (it.isNotEmpty()) {
                 hasAllowedModifiers(it, ALLOWED_PROPERTY_MODIFIERS, "property")
@@ -51,7 +51,7 @@ class PropertySpec internal constructor(
         .toImmutableSet()
     internal val isAbstract: Boolean = DartModifier.ABSTRACT in modifiers
     internal val hasModifiers: Boolean = modifiers.isNotEmpty()
-    internal val canEmitNullable: Boolean = nullable && type != null && !type!!.isNullable
+    internal val canEmitNullable: Boolean = nullable && type != null && !type.isNullable
 
     init {
         require(name.trim().isNotEmpty()) { "The name of a property can't be empty" }
