@@ -8,8 +8,6 @@
           - 'src/main/kotlin/**/extension/**'
           - 'src/main/kotlin/**/annotation/**'
           - 'src/main/kotlin/**/DartFile*'
-          - 'src/test/kotlin/**/spec/**'
-          - 'src/test/kotlin/**/clazz/**'
           - 'src/test/kotlin/**/enum/**'
           - 'src/test/kotlin/**/mixin/**'
           - 'src/test/kotlin/**/extension/**'
@@ -71,9 +69,10 @@
       - any-glob-to-any-file:
           - 'src/main/kotlin/**/meta/**'
           - 'src/main/kotlin/**/DartModifier*'
-          - 'src/main/kotlin/**/ModifierTarget*'
+          - 'src/main/kotlin/**/DartVersion*'
           - 'src/test/kotlin/**/meta/**'
-          - 'src/test/kotlin/**/DartModifier*'
+          - 'src/test/kotlin/**/DartVersion*'
+          - 'src/test/kotlin/**/LanguageVersion*'
 
 "area: corpus":
   - changed-files:
@@ -94,7 +93,7 @@
     - changed-files:
           - any-glob-to-any-file:
                 - '.github/workflows/**'
-                - '.github/actions/**'
+                - '.github/labeler.yml'
 
 "area: documentation":
     - changed-files:

@@ -1,5 +1,13 @@
 name: Dart Analyze
 on: [pull_request]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   dart_analyze:
     if: github.repository_owner == 'theEvilReaper'
