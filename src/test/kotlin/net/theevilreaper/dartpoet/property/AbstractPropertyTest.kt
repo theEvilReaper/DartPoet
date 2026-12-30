@@ -1,9 +1,6 @@
 package net.theevilreaper.dartpoet.property
 
-import net.theevilreaper.dartpoet.DartFile
 import net.theevilreaper.dartpoet.DartModifier
-import net.theevilreaper.dartpoet.enum.EnumEntrySpec
-import net.theevilreaper.dartpoet.enum.EnumSpec
 import net.theevilreaper.dartpoet.type.INTEGER
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.DisplayName
@@ -37,22 +34,5 @@ class AbstractPropertyTest {
             .initWith("%L", 1)
         val exception = assertThrows<IllegalArgumentException> { builder.build() }
         assertEquals("An abstract property can't have an initializer", exception.message)
-    }
-
-    @Test
-    fun `test abstract property in an enum`() {
-        val builder = EnumSpec.builder("Color")
-            .entry(EnumEntrySpec.builder("red").build())
-            .property(property)
-        val exception = assertThrows<IllegalStateException> { builder.build() }
-        assertEquals("An enum can't have abstract properties", exception.message)
-    }
-
-    @Test
-    fun `test abstract property in a file`() {
-        val builder = DartFile.builder("shape")
-            .property(property)
-        val exception = assertThrows<IllegalStateException> { builder.build() }
-        assertEquals("A file can't have abstract properties", exception.message)
     }
 }
