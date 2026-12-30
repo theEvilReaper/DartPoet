@@ -103,19 +103,19 @@ class ExtensionTypeBuilder internal constructor(
         this.genericCasts += typeNames
     }
 
-    override fun properties(vararg properties: PropertySpec) = apply {
+    override fun properties(properties: Iterable<PropertySpec>) = apply {
         this.properties += properties
     }
 
-    override fun functions(vararg functions: FunctionSpec) = apply {
+    override fun functions(functions: Iterable<FunctionSpec>) = apply {
         this.functions += functions
     }
 
-    override fun operators(vararg operators: DartOperatorSpec) = apply {
+    override fun operators(operators: Iterable<DartOperatorSpec>) = apply {
         this.operators += operators
     }
 
-    override fun constants(vararg constants: ConstantPropertySpec) = apply {
+    override fun constants(constants: Iterable<ConstantPropertySpec>) = apply {
         this.constants += constants
     }
 
