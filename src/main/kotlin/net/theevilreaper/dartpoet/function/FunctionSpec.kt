@@ -43,7 +43,9 @@ class FunctionSpec internal constructor(
     internal val annotation: Set<AnnotationSpec> = builder.specData.annotations.toImmutableSet()
     internal val modifiers: Set<DartModifier> = builder.specData.modifiers.also {
         hasAllowedModifiers(it, ALLOWED_FUNCTION_MODIFIERS, "function")
-    }.filter { it != DartModifier.PRIVATE && it != DartModifier.PUBLIC }.toImmutableSet()
+    }.filter { it != DartModifier.PRIVATE && it != DartModifier.PUBLIC }
+        .sortedBy { MODIFIER_ORDER.indexOf(it) }
+        .toImmutableSet()
 
     internal val isPrivate = builder.specData.modifiers.contains(DartModifier.PRIVATE)
     internal val genericCasts: List<TypeName> = builder.genericCasts.toImmutableList()

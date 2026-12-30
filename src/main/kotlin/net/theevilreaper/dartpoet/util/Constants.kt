@@ -31,6 +31,9 @@ internal val ALLOWED_FUNCTION_MODIFIERS =
     setOf(DartModifier.PUBLIC, DartModifier.PRIVATE, DartModifier.STATIC, DartModifier.ABSTRACT, DartModifier.EXTERNAL)
 internal val ALLOWED_PROPERTY_MODIFIERS =
     setOf(DartModifier.PRIVATE, DartModifier.FINAL, DartModifier.LATE, DartModifier.STATIC, DartModifier.CONST, DartModifier.CO_VARIANT, DartModifier.EXTERNAL, DartModifier.ABSTRACT)
+// The order in which Dart expects the modifiers of fields and methods
+internal val MODIFIER_ORDER =
+    listOf(DartModifier.EXTERNAL, DartModifier.ABSTRACT, DartModifier.STATIC, DartModifier.CO_VARIANT, DartModifier.LATE, DartModifier.FINAL, DartModifier.CONST)
 internal val NON_ABSTRACT_PROPERTY_MODIFIERS =
     setOf(DartModifier.STATIC, DartModifier.LATE, DartModifier.CONST, DartModifier.EXTERNAL)
 internal val ALLOWED_CLASS_CONST_MODIFIERS = setOf(DartModifier.CONST)
