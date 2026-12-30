@@ -297,6 +297,15 @@ class ClassBuilder internal constructor(
     fun constructor(constructor: () -> ConstructorBase) = this.constructor(constructor())
 
     /**
+     * Add an array of [ConstructorBase] to the class builder.
+     * @param constructors the constructors to add
+     * @return the given instance of an [ClassBuilder]
+     */
+    fun constructors(vararg constructors: ConstructorBase) = apply {
+        this.constructorStack += constructors
+    }
+
+    /**
      * Add a [AnnotationSpec] to the class builder.
      * @param annotation the annotation to add
      * @return the given instance of an [ClassBuilder]
