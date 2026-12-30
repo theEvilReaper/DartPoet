@@ -3,9 +3,8 @@ package net.theevilreaper.dartpoet
 import net.theevilreaper.dartpoet.clazz.ClassSpec
 import net.theevilreaper.dartpoet.constructor.ConstructorSpec
 import net.theevilreaper.dartpoet.constructor.primary.PrimaryConstructorSpec
-import net.theevilreaper.dartpoet.enum.EnumEntrySpec
-import net.theevilreaper.dartpoet.enum.EnumSpec
 import net.theevilreaper.dartpoet.extension.type.ExtensionTypeSpec
+import net.theevilreaper.dartpoet.parameter.ParameterDeclaration
 import net.theevilreaper.dartpoet.parameter.ParameterSpec
 import net.theevilreaper.dartpoet.property.PropertySpec
 import net.theevilreaper.dartpoet.spec.TypeSpec
@@ -41,17 +40,33 @@ class LanguageVersionTest {
             .primaryConstructor(PrimaryConstructorSpec.builder().build())
             .build()
 
-        private val primaryEnum = EnumSpec.builder("Color")
-            .entry(EnumEntrySpec.builder("red").build())
-            .primaryConstructor(PrimaryConstructorSpec.builder().build())
+        private val fieldWithParameter = ClassSpec.builder("Point")
+            .primaryConstructor(
+                PrimaryConstructorSpec.builder()
+                    .parameter(ParameterSpec.positional("raw", INTEGER).build())
+                    .build()
+            )
+            .property(
+                PropertySpec.builder("twice", INTEGER)
+                    .initWith("raw * 2")
+                    .build()
+            )
+            .build()
+
+        private val privateDeclaration = ClassSpec.builder("Point")
+            .primaryConstructor(
+                PrimaryConstructorSpec.builder()
+                    .parameter(ParameterSpec.required("_x", INTEGER).declaring(ParameterDeclaration.FINAL).build())
+                    .build()
+            )
             .build()
 
         @JvmStatic
         private fun features(): Stream<Arguments> = Stream.of(
             Arguments.of("Extension types", extensionType, DartVersion(3, 2), DartVersion(3, 3)),
             Arguments.of("Private named parameters", privateNamedParameter, DartVersion(3, 11), DartVersion(3, 12)),
-            Arguments.of("Primary constructors", primaryClass, DartVersion(3, 12), DartVersion(3, 13)),
-            Arguments.of("Primary constructors", primaryEnum, DartVersion(3, 12), DartVersion(3, 13)),
+            Arguments.of("Private named parameters", privateDeclaration, DartVersion(3, 11), DartVersion(3, 12)),
+            Arguments.of("Primary constructors", fieldWithParameter, DartVersion(3, 12), DartVersion(3, 13)),
         )
     }
 
@@ -74,7 +89,7 @@ class LanguageVersionTest {
     }
 
     @Test
-    fun `test the version does not change the output`() {
+    fun `test a newer version does not change the output`() {
         val file = DartFile.builder("test").type(primaryClass).build()
         val fileWithVersion = file.toBuilder().languageVersion(DartVersion(3, 14)).build()
         assertEquals(file.toString(), fileWithVersion.toString())
@@ -82,9 +97,9 @@ class LanguageVersionTest {
 
     @Test
     fun `test toBuilder keeps the version`() {
-        val file = DartFile.builder("test").languageVersion(DartVersion(3, 10)).build()
+        val file = DartFile.builder("test").languageVersion(DartVersion(3, 2)).build()
         assertThrows<IllegalStateException> {
-            file.toBuilder().type(primaryClass).build()
+            file.toBuilder().type(extensionType).build()
         }
     }
 }
