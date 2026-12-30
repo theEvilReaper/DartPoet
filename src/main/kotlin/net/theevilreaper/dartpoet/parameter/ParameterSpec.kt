@@ -30,7 +30,6 @@ class ParameterSpec internal constructor(
 ): ParameterBase(builder.type, builder.nullable) {
     internal val name = builder.name
     internal val typeName = builder.typeName
-    internal val isNamed = builder.named
     internal val isNullable = nullable
     internal val initializer = builder.initializer
     internal val annotations = builder.annotationData.annotations.toImmutableSet()
@@ -75,7 +74,6 @@ class ParameterSpec internal constructor(
      */
     fun toBuilder(): ParameterBuilder {
         val builder = ParameterBuilder(this.name, this.type, this.typeName)
-        builder.named = isNamed
         builder.nullable = isNullable
         builder.superParameter(isSuperParameter)
         builder.declaration = declaration

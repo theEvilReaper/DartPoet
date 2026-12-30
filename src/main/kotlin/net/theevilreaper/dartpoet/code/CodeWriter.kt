@@ -209,7 +209,7 @@ class CodeWriter(
      * - `»` — closes a statement
      *
      * @param codeBlock the [CodeBlock] to emit
-     * @param isConstantContext whether the code is emitted in a constant context. Defaults to `false`
+     * @param isConstantContext has no effect and only remains for compatibility
      * @param ensureTrailingNewline whether to append a newline if there are pending segments. Defaults to `false`
      */
     fun emitCode(
@@ -221,7 +221,7 @@ class CodeWriter(
         val partIterator = codeBlock.formatParts.listIterator()
         while (partIterator.hasNext()) {
             when (val part = partIterator.next()) {
-                "%L" -> emitLiteral(codeBlock.args[a++], isConstantContext)
+                "%L" -> emitLiteral(codeBlock.args[a++])
                 "%S" -> emitStringArg(codeBlock.args[a++] as String?, quoteChar = '"')
                 "%C" -> emitStringArg(codeBlock.args[a++] as String?)
                 "%P" -> {
@@ -277,11 +277,10 @@ class CodeWriter(
      * Otherwise, the value is converted to a string via [toString] and emitted as-is.
      *
      * @param o the value to emit, or `null`
-     * @param isConstantContext whether the value is emitted in a constant context
      */
-    private fun emitLiteral(o: Any?, isConstantContext: Boolean) {
+    private fun emitLiteral(o: Any?) {
         when (o) {
-            is CodeBlock -> emitCode(o, isConstantContext = isConstantContext)
+            is CodeBlock -> emitCode(o)
             else -> emit(o.toString())
         }
     }

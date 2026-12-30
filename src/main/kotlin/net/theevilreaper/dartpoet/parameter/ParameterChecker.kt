@@ -12,19 +12,6 @@ import org.jetbrains.annotations.ApiStatus.Internal
 internal object ParameterChecker {
 
     /**
-     * Checks if the given parameters are valid for a function.
-     * @param parameters the parameters to check
-     */
-    fun checkRequiredPositional(parameters: List<ParameterSpec>) {
-        if (parameters.isEmpty()) return
-        parameters.forEach {
-            require(!it.hasInitializer) {
-                "Required parameters must not have an initializer"
-            }
-        }
-    }
-
-    /**
      * Checks that none of the given parameters declares a field.
      * Dart only allows declaring parameters in a primary constructor.
      * @param parameters the parameters to check

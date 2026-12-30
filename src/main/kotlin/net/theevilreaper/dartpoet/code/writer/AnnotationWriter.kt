@@ -36,10 +36,7 @@ internal class AnnotationWriter {
 
         writer.emit(ROUND_OPEN)
         if (spec.hasMultipleContentParts) writer.emit(whitespace).indent()
-        writer.emitCode(
-            codeBlock = mapCodeBlocks(spec, inline, memberSeparator, memberSuffix),
-            isConstantContext = true,
-        )
+        writer.emitCode(mapCodeBlocks(spec, inline, memberSeparator, memberSuffix))
         if (spec.hasMultipleContentParts) writer.unindent().emit(whitespace)
         writer.emit(ROUND_CLOSE)
     }

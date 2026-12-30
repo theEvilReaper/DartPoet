@@ -13,7 +13,7 @@ import net.theevilreaper.dartpoet.util.EMPTY_STRING
  * @version 1.0.0
  * @since 1.0.0
  */
-internal class ParameterWriter : Writeable<ParameterSpec>, InitializerAppender<ParameterSpec> {
+internal class ParameterWriter : Writeable<ParameterSpec>, InitializerAppender {
 
     /**
      * The method contains the main logic to write a [ParameterSpec] to code.
@@ -59,22 +59,7 @@ internal class ParameterWriter : Writeable<ParameterSpec>, InitializerAppender<P
         writer.emit(spec.name)
 
         if (writeInitializer) {
-            writeInitBlock(spec, writer)
+            writeInitBlock(spec.initializer ?: CodeBlock.EMPTY, writer)
         }
-    }
-
-    /**
-     * Writes the initializer block for the given [ParameterSpec].
-     * @param spec the spec to write
-     * @param writer the writer to append the data
-     */
-    override fun writeInitBlock(spec: ParameterSpec, writer: CodeWriter, isConstantContext: Boolean) {
-        val initBlock = spec.initializer ?: CodeBlock.EMPTY
-        if (initBlock.isEmpty()) return
-        if (spec.isNamed && !spec.hasInitializer) return
-        writer.emitSpace()
-        writer.emit("=")
-        writer.emitSpace()
-        writer.emitCode(initBlock, isConstantContext)
     }
 }

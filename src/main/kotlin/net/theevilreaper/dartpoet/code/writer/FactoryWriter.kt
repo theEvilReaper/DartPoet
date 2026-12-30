@@ -3,7 +3,6 @@ package net.theevilreaper.dartpoet.code.writer
 import net.theevilreaper.dartpoet.DartModifier
 import net.theevilreaper.dartpoet.code.CodeWriter
 import net.theevilreaper.dartpoet.code.DocumentationAppender
-import net.theevilreaper.dartpoet.code.InitializerAppender
 import net.theevilreaper.dartpoet.code.emitAnnotations
 import net.theevilreaper.dartpoet.constructor.ConstructorDelegation
 import net.theevilreaper.dartpoet.constructor.factory.FactorySpec
@@ -17,7 +16,7 @@ import net.theevilreaper.dartpoet.util.parameter.ParameterData
  * @author theEvilReaper
  * @since 1.0.0
  */
-internal class FactoryWriter : InitializerAppender<FactorySpec>, DocumentationAppender {
+internal class FactoryWriter : DocumentationAppender {
 
     /**
      * Writes the given data from a [FactorySpec] to the [CodeWriter].

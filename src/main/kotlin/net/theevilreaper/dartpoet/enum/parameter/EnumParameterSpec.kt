@@ -45,11 +45,11 @@ class EnumParameterSpec internal constructor(
      */
     internal fun write(codeWriter: CodeWriter) {
         when (required) {
-            false -> codeWriter.emitCode(dataBlock, isConstantContext = false, ensureTrailingNewline = false)
+            false -> codeWriter.emitCode(dataBlock)
             true -> {
                 codeWriter.emitCode("%L:", variableRef)
                 codeWriter.emitSpace()
-                codeWriter.emitCode(dataBlock, isConstantContext = false, ensureTrailingNewline = false)
+                codeWriter.emitCode(dataBlock)
             }
         }
     }

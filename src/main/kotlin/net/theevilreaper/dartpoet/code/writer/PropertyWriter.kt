@@ -13,7 +13,7 @@ import net.theevilreaper.dartpoet.util.StringHelper
  * @since 1.0.0
  */
 internal class PropertyWriter : Writeable<PropertySpec>, DocumentationAppender,
-    InitializerAppender<PropertySpec> {
+    InitializerAppender {
 
     /**
      * Writes the given [PropertySpec] into the [CodeWriter].
