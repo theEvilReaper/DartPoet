@@ -15,6 +15,7 @@ import net.theevilreaper.dartpoet.spec.TypeSpec
 import net.theevilreaper.dartpoet.type.TypeName
 import net.theevilreaper.dartpoet.util.checkNoDuplicateOperators
 import net.theevilreaper.dartpoet.util.checkNoDuplicates
+import net.theevilreaper.dartpoet.util.checkValidName
 import net.theevilreaper.dartpoet.util.toImmutableList
 import net.theevilreaper.dartpoet.util.toImmutableSet
 
@@ -47,7 +48,7 @@ class MixinSpec internal constructor(
         get() = properties.isEmpty() && functions.isEmpty() && operators.isEmpty() && constants.isEmpty() && typeDefs.isEmpty()
 
     init {
-        check(name.isNotBlank() && !name.contains(" ")) { "The mixin name can not be empty or contain whitespaces" }
+        name.checkValidName("mixin")
         val invalidModifiers = modifiers.filter { it != DartModifier.PUBLIC && it != DartModifier.PRIVATE && it != DartModifier.BASE }
         check(invalidModifiers.isEmpty()) { "A mixin can only have the 'base' modifier, but got: $invalidModifiers" }
         onTypes.checkNoDuplicates("'on' type(s)")
