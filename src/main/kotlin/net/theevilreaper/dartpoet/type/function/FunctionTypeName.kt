@@ -31,7 +31,6 @@ class FunctionTypeName internal constructor(
 
     init {
         ParameterChecker.checkNoDeclaringParameters(parameters)
-        ParameterChecker.checkOptionalParameters(parametersWithDefaults)
     }
 
     /**

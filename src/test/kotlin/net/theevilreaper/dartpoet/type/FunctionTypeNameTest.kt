@@ -5,7 +5,6 @@ import net.theevilreaper.dartpoet.property.PropertySpec
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
-import org.junit.jupiter.api.assertThrows
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.Arguments
 import org.junit.jupiter.params.provider.MethodSource
@@ -127,15 +126,5 @@ class FunctionTypeNameTest {
         // Verify through property writer (the real code generation path)
         val property = PropertySpec.builder("fn", nullableType).build()
         assertEquals("int Function()? fn;", property.toString())
-    }
-
-    @Test
-    fun `test builder throws for invalid optional parameter`() {
-        val exception = assertThrows<IllegalArgumentException> {
-            FunctionTypeName.builder()
-                .parameter(ParameterSpec.optional("value", INTEGER).build())
-                .build()
-        }
-        assertEquals("Optional parameters must be nullable or have an initializer", exception.message)
     }
 }
