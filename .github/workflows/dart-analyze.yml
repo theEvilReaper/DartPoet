@@ -1,5 +1,9 @@
 name: Dart Analyze
 on: [pull_request]
+
+permissions:
+  contents: read
+
 jobs:
   dart_analyze:
     if: github.repository_owner == 'theEvilReaper'
