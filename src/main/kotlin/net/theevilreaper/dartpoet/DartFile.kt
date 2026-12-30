@@ -59,6 +59,7 @@ class DartFile internal constructor(
         if (libImport.isNotEmpty()) {
             check(libImport.size == 1) { "Only one library directive is allowed" }
         }
+        check(properties.none { it.isAbstract }) { "A file can't have abstract properties" }
         // Dart attaches metadata to the following declaration, so file annotations need a library directive
         check(annotations.isEmpty() || libImport.isNotEmpty()) {
             "File annotations require a library directive. Use DirectiveFactory.unnamedLib() to emit an unnamed `library;` directive."
