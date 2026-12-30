@@ -1,6 +1,5 @@
 package net.theevilreaper.dartpoet.code.writer.typedef
 
-import net.theevilreaper.dartpoet.DartModifier
 import net.theevilreaper.dartpoet.code.CodeWriter
 import net.theevilreaper.dartpoet.code.DocumentationAppender
 import net.theevilreaper.dartpoet.code.Writeable
@@ -25,7 +24,7 @@ class TypeDefWriter : Writeable<AbstractTypeDef<*>>, DocumentationAppender {
     override fun write(spec: AbstractTypeDef<*>, writer: CodeWriter) {
         emitDocumentation(spec.docs, writer)
         spec.annotations.emitAnnotations(writer, inLineAnnotations = false)
-        writer.emit(DartModifier.TYPEDEF.identifier)
+        writer.emit("typedef")
         writer.emitSpace()
         writer.emitCode("%T", spec.type)
         writer.emitCode(" = ")

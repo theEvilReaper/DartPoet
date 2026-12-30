@@ -104,8 +104,8 @@ internal class ClassWriter : Writeable<ClassSpec>, DocumentationAppender {
         val mixinModifier = if (spec.isMixinClass) "${MIXIN.identifier} " else EMPTY_STRING
 
         val headerPrefix = when (spec.classType) {
-            ClassType.ABSTRACT -> "${ABSTRACT.identifier} $exclusiveModifier$mixinModifier${CLASS.identifier}"
-            ClassType.CLASS -> "$exclusiveModifier$mixinModifier${CLASS.identifier}"
+            ClassType.ABSTRACT -> "${ABSTRACT.identifier} $exclusiveModifier${mixinModifier}class"
+            ClassType.CLASS -> "$exclusiveModifier${mixinModifier}class"
             else -> "$exclusiveModifier${spec.classType.keyword}"
         }
 

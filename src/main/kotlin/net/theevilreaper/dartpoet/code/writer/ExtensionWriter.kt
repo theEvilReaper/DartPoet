@@ -1,6 +1,5 @@
 package net.theevilreaper.dartpoet.code.writer
 
-import net.theevilreaper.dartpoet.DartModifier.*
 import net.theevilreaper.dartpoet.code.CodeWriter
 import net.theevilreaper.dartpoet.code.DocumentationAppender
 import net.theevilreaper.dartpoet.code.Writeable
@@ -27,7 +26,7 @@ internal class ExtensionWriter : Writeable<ExtensionSpec>, DocumentationAppender
      */
     override fun write(spec: ExtensionSpec, writer: CodeWriter) {
         emitDocumentation(spec.docs, writer)
-        writer.emit(EXTENSION.identifier)
+        writer.emit("extension")
 
         if (spec.name != null) {
             writer.emitSpace()
@@ -38,7 +37,7 @@ internal class ExtensionWriter : Writeable<ExtensionSpec>, DocumentationAppender
             writer.emitGenericBlock("%L", spec.genericDeclaration)
         }
 
-        writer.emitCode("·%L·%T·", ON.identifier, spec.extClass)
+        writer.emitCode("·on·%T·", spec.extClass)
 
         // Handles the case when an extension class has no content.
         if (spec.hasNoContent) {

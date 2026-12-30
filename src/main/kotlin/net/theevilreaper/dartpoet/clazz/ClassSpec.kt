@@ -1,7 +1,6 @@
 package net.theevilreaper.dartpoet.clazz
 
 import net.theevilreaper.dartpoet.DartModifier
-import net.theevilreaper.dartpoet.DartModifier.CLASS
 import net.theevilreaper.dartpoet.annotation.AnnotationSpec
 import net.theevilreaper.dartpoet.code.CodeBlock
 import net.theevilreaper.dartpoet.code.CodeWriter
@@ -121,9 +120,8 @@ class ClassSpec internal constructor(
         }
 
         if (classType == ClassType.CLASS || classType == ClassType.ABSTRACT) {
-            // The builder adds CLASS by itself, and ABSTRACT is only redundant on an abstract class
-            val impliedModifiers = if (isAbstract) setOf(DartModifier.CLASS, DartModifier.ABSTRACT) else setOf(DartModifier.CLASS)
-            hasAllowedModifiers(modifiers - impliedModifiers, ALLOWED_CLASS_MODIFIERS, "class")
+            // ABSTRACT is only redundant on an abstract class
+            hasAllowedModifiers(if (isAbstract) modifiers - DartModifier.ABSTRACT else modifiers, ALLOWED_CLASS_MODIFIERS, "class")
             val exclusiveModifiers = modifiers.intersect(EXCLUSIVE_CLASS_MODIFIERS)
             check(exclusiveModifiers.size <= 1) {
                 "A class can only have one of these modifiers at the same time: $EXCLUSIVE_CLASS_MODIFIERS, but got: $exclusiveModifiers"
@@ -189,7 +187,7 @@ class ClassSpec internal constructor(
          * @return the created instance
          */
         @JvmStatic
-        fun builder(name: String) = ClassBuilder(name, ClassType.CLASS, CLASS)
+        fun builder(name: String) = ClassBuilder(name, ClassType.CLASS)
 
         /**
          * Create a new [ClassBuilder] instance for an anonymous dart class.
