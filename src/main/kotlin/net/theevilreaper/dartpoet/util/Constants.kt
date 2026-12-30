@@ -41,6 +41,7 @@ internal val ALLOWED_CONST_MODIFIERS = setOf(DartModifier.STATIC, DartModifier.C
 internal val EXCLUSIVE_CLASS_MODIFIERS = setOf(DartModifier.BASE, DartModifier.INTERFACE, DartModifier.FINAL, DartModifier.SEALED)
 internal val ALLOWED_CLASS_MODIFIERS =
     setOf(DartModifier.PUBLIC, DartModifier.PRIVATE, DartModifier.MIXIN) + EXCLUSIVE_CLASS_MODIFIERS
+internal val ALLOWED_CONSTRUCTOR_MODIFIERS = setOf(DartModifier.PUBLIC, DartModifier.CONST, DartModifier.EXTERNAL)
 
 //RegEx
 private val namePattern: Regex = Regex("^[a-z]+(?:_[a-z]+)*$")
