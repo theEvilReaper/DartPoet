@@ -4,6 +4,7 @@ import net.theevilreaper.dartpoet.DartModifier.CONST
 import net.theevilreaper.dartpoet.DartModifier.PRIVATE
 import net.theevilreaper.dartpoet.code.CodeWriter
 import net.theevilreaper.dartpoet.code.DocumentationAppender
+import net.theevilreaper.dartpoet.code.LanguageFeature
 import net.theevilreaper.dartpoet.code.Writeable
 import net.theevilreaper.dartpoet.code.emitAnnotations
 import net.theevilreaper.dartpoet.code.emitEmptyTypeBody
@@ -26,6 +27,7 @@ import net.theevilreaper.dartpoet.util.StringHelper
 internal class ExtensionTypeWriter : Writeable<ExtensionTypeSpec>, DocumentationAppender {
 
     override fun write(spec: ExtensionTypeSpec, writer: CodeWriter) {
+        writer.requireFeature(LanguageFeature.EXTENSION_TYPES)
         emitDocumentation(spec.docs, writer)
         spec.annotations.emitAnnotations(writer, inLineAnnotations = false)
         writeHeader(spec, writer)

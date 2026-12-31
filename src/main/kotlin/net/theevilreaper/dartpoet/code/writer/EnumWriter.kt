@@ -9,6 +9,7 @@ import net.theevilreaper.dartpoet.code.emitEnumEntries
 import net.theevilreaper.dartpoet.code.emitGenericTypeArguments
 import net.theevilreaper.dartpoet.code.emitTypeBody
 import net.theevilreaper.dartpoet.code.emitTypeClause
+import net.theevilreaper.dartpoet.constructor.primary.PrimaryConstructorMembers
 import net.theevilreaper.dartpoet.enum.EnumSpec
 import net.theevilreaper.dartpoet.util.StringHelper
 
@@ -28,19 +29,29 @@ internal class EnumWriter : Writeable<EnumSpec>, DocumentationAppender {
      * @param writer the [CodeWriter] instance to append the generated code into
      */
     override fun write(spec: EnumSpec, writer: CodeWriter) {
+        val typeName = StringHelper.ensureVariableNameWithPrivateModifier(spec.name, spec.modifiers.contains(PRIVATE))
+        val members = PrimaryConstructorMembers.of(
+            writer,
+            typeName,
+            spec.primaryConstructor,
+            isConst = true,
+            spec.properties,
+            spec.constructors
+        )
+
         emitDocumentation(spec.docs, writer)
         spec.annotations.emitAnnotations(writer, inLineAnnotations = false)
-        writeEnumHeader(spec, writer)
+        writeEnumHeader(typeName, writer)
         writeGenericArguments(spec, writer)
-        spec.primaryConstructor?.writeHeader(writer)
+        members.primaryConstructor?.writeHeader(writer)
         writeInheritance(spec, writer)
-        writeEnumBody(spec, writer)
+        writeEnumBody(spec, members, writer)
     }
 
-    private fun writeEnumHeader(spec: EnumSpec, writer: CodeWriter) {
+    private fun writeEnumHeader(typeName: String, writer: CodeWriter) {
         writer.emitCode("%L", "enum")
         writer.emitSpace()
-        writer.emit(StringHelper.ensureVariableNameWithPrivateModifier(spec.name, spec.modifiers.contains(PRIVATE)))
+        writer.emit(typeName)
     }
 
     private fun writeGenericArguments(spec: EnumSpec, writer: CodeWriter) {
@@ -52,15 +63,19 @@ internal class EnumWriter : Writeable<EnumSpec>, DocumentationAppender {
         writer.emitTypeClause("implements", spec.interfaces)
     }
 
-    private fun writeEnumBody(spec: EnumSpec, writer: CodeWriter) = writer.emitTypeBody(
+    private fun writeEnumBody(
+        spec: EnumSpec,
+        members: PrimaryConstructorMembers,
+        writer: CodeWriter
+    ) = writer.emitTypeBody(
         constants = spec.constants,
-        properties = spec.properties,
-        primaryConstructor = spec.primaryConstructor,
-        constructors = spec.constructors,
+        properties = members.properties,
+        primaryConstructor = members.primaryConstructor,
+        constructors = members.constructors,
         functions = spec.functions,
         operators = spec.operators,
         endsWithNewLine = spec.endsWithNewLine
     ) {
-        writer.emitEnumEntries(spec.entries, endsWithSemicolon = !spec.hasNoContent)
+        writer.emitEnumEntries(spec.entries, endsWithSemicolon = !spec.hasNoContent || members.constructors.isNotEmpty())
     }
 }

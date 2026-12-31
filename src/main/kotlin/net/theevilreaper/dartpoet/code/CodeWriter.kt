@@ -22,6 +22,7 @@
 package net.theevilreaper.dartpoet.code
 
 import net.theevilreaper.dartpoet.DartFile
+import net.theevilreaper.dartpoet.DartVersion
 import net.theevilreaper.dartpoet.type.TypeName
 import net.theevilreaper.dartpoet.util.*
 
@@ -102,6 +103,30 @@ class CodeWriter(
      * Whether line breaks are written as they are, e.g. inside a multiline string literal.
      */
     private var preserveLineBreaks = false
+
+    /**
+     * The language version of the written file, or `null` if the features should not be checked.
+     */
+    internal var languageVersion: DartVersion? = null
+
+    /**
+     * Returns whether the language version supports the given feature. Without a version everything is supported.
+     * @param feature the feature to check
+     * @return true if the feature is supported
+     */
+    internal fun supports(feature: LanguageFeature): Boolean =
+        languageVersion?.let { it >= feature.requiredVersion } ?: true
+
+    /**
+     * Checks that the language version supports the given feature.
+     * @param feature the feature which is written
+     * @throws IllegalStateException if the feature requires a newer version
+     */
+    internal fun requireFeature(feature: LanguageFeature) {
+        check(supports(feature)) {
+            "${feature.description} require Dart ${feature.requiredVersion}, but the file uses Dart $languageVersion"
+        }
+    }
 
     /**
      * Increases the current indentation level by a given amount.

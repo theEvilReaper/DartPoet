@@ -28,6 +28,7 @@ class DartFile internal constructor(
 ) {
     internal val name: String = builder.name
     internal val indent: String = builder.indent
+    internal val languageVersion: DartVersion? = builder.languageVersion
     internal val annotations: List<AnnotationSpec> = builder.annotationData.annotations.toImmutableList()
     internal val types: List<TypeSpec> = builder.specTypes.toImmutableList()
     internal val extensions: List<ExtensionSpec> = builder.extensionStack.toImmutableList()
@@ -61,9 +62,15 @@ class DartFile internal constructor(
         check(annotations.isEmpty() || libImport.isNotEmpty()) {
             "File annotations require a library directive. Use DirectiveFactory.unnamedLib() to emit an unnamed `library;` directive."
         }
+
+        // The features are checked while writing, so the file is written once to find problems early
+        if (languageVersion != null) {
+            write(StringBuilder())
+        }
     }
 
     internal fun write(codeWriter: CodeWriter) {
+        codeWriter.languageVersion = languageVersion
         WriterHelper.fileWriter.write(this, codeWriter)
         codeWriter.finishFile()
     }
@@ -163,6 +170,7 @@ class DartFile internal constructor(
         builder.header.addAll(this.header)
         builder.docs.addAll(this.docs.toMutableList())
         builder.indent = this.indent
+        builder.languageVersion = this.languageVersion
         return builder
     }
 

@@ -28,6 +28,7 @@ class DartFileBuilder(
     internal val propertyStack: MutableList<PropertySpec> = mutableListOf()
     internal val functionStack: MutableList<FunctionSpec> = mutableListOf()
     internal var indent = DEFAULT_INDENT
+    internal var languageVersion: DartVersion? = null
 
     /**
      * Add a top level [ConstantPropertySpec] to the file.
@@ -170,6 +171,20 @@ class DartFileBuilder(
     }
 
     /**
+     * Set the language version of the project which uses the generated file.
+     * For older versions, primary constructors are written as normal fields and constructors.
+     * [build] fails if the file contains another feature which requires a newer version.
+     * Code inside a [CodeBlock] is not checked.
+     * Without a version nothing is checked.
+     * @param languageVersion the language version to use
+     * @return the current instance of [DartFileBuilder]
+     * @since 2.9.0
+     */
+    fun languageVersion(languageVersion: DartVersion) = apply {
+        this.languageVersion = languageVersion
+    }
+
+    /**
      * Add a top level [ExtensionSpec] to the file.
      * @param extension the extension to add
      * @return the current instance of [DartFileBuilder]
@@ -285,6 +300,7 @@ class DartFileBuilder(
     /**
      * Creates a new reference from the [DartFile] class.
      * @return the created instance
+     * @throws IllegalStateException if a feature requires a newer version than the given language version
      */
     fun build(): DartFile {
         return DartFile(this)
