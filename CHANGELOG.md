@@ -1,5 +1,31 @@
 # Changelog
 
+## [2.9.0](https://github.com/theEvilReaper/DartPoet/compare/2.8.0...2.9.0) (2026-12-31)
+
+
+### Features
+
+* **class:** deprecate enumClass in favor of EnumSpec ([#383](https://github.com/theEvilReaper/DartPoet/issues/383)) ([5b730bd](https://github.com/theEvilReaper/DartPoet/commit/5b730bd9dbb97f776eee52d3438168c0379626b5))
+* **class:** support primary constructors ([#384](https://github.com/theEvilReaper/DartPoet/issues/384)) ([a4ae9dd](https://github.com/theEvilReaper/DartPoet/commit/a4ae9dd197ca4fdb673fafe357b2758bcb3f0fd8))
+* **constructor:** support annotations on constructors ([#380](https://github.com/theEvilReaper/DartPoet/issues/380)) ([dcf672b](https://github.com/theEvilReaper/DartPoet/commit/dcf672b4c92e8bc726cb2749eedfe510fd0f869f))
+* **constructor:** support constructors with a body ([#378](https://github.com/theEvilReaper/DartPoet/issues/378)) ([04421ff](https://github.com/theEvilReaper/DartPoet/commit/04421ffbd386621e45fe5da2250e2018b7bb9457))
+* **enum:** support primary constructors ([#386](https://github.com/theEvilReaper/DartPoet/issues/386)) ([6d2ec13](https://github.com/theEvilReaper/DartPoet/commit/6d2ec1383ccdea1f16ec65c82a62d6d4c16b281d))
+* **file:** add a header for generated files ([#405](https://github.com/theEvilReaper/DartPoet/issues/405)) ([0cecf7e](https://github.com/theEvilReaper/DartPoet/commit/0cecf7e261ba9deeeafdd31ec11452cf7af438e6))
+* **file:** support older dart versions ([#392](https://github.com/theEvilReaper/DartPoet/issues/392)) ([9fabc5b](https://github.com/theEvilReaper/DartPoet/commit/9fabc5b77bca4f3425616984db03acf76d4914a0))
+* **property:** add support for abstract fields ([#396](https://github.com/theEvilReaper/DartPoet/issues/396)) ([55eb79b](https://github.com/theEvilReaper/DartPoet/commit/55eb79b9a4f9bd2883fff40429e6ed19d2520a6a))
+
+
+### Bug Fixes
+
+* **annotation:** separate multiple annotations ([#381](https://github.com/theEvilReaper/DartPoet/issues/381)) ([0f7105c](https://github.com/theEvilReaper/DartPoet/commit/0f7105c92c86ad0254fceaf37dc75dbf7a8293b5))
+* **code:** write numbers the same on every system ([#403](https://github.com/theEvilReaper/DartPoet/issues/403)) ([d944853](https://github.com/theEvilReaper/DartPoet/commit/d944853fe69d266b8e1b2a9c4cb2edcc5704a8b9))
+* **function:** remove the abstract keyword from methods ([#391](https://github.com/theEvilReaper/DartPoet/issues/391)) ([4118bce](https://github.com/theEvilReaper/DartPoet/commit/4118bceb8f9f116f5aea53991929f5e5bf5be839))
+* **modifier:** reject modifiers which have no effect ([#406](https://github.com/theEvilReaper/DartPoet/issues/406)) ([3fc8d08](https://github.com/theEvilReaper/DartPoet/commit/3fc8d08849470baa84aed36a80ba5d04a54a35b0))
+* **modifier:** remove modifiers which do not exist in dart ([#407](https://github.com/theEvilReaper/DartPoet/issues/407)) ([2bf4414](https://github.com/theEvilReaper/DartPoet/commit/2bf4414eed176395a7b0e091dfb8d6333e8ed7e6))
+* **modifier:** write modifiers in the order dart expects ([#401](https://github.com/theEvilReaper/DartPoet/issues/401)) ([c2808e7](https://github.com/theEvilReaper/DartPoet/commit/c2808e7bffeb0b6fed53e87b5b003b823c3da58d))
+* **parameter:** keep named parameters without a default value named ([#387](https://github.com/theEvilReaper/DartPoet/issues/387)) ([23a9376](https://github.com/theEvilReaper/DartPoet/commit/23a93765ce3ce8c74bf8ecfeb1ef281677f8ab8b))
+* **parameter:** write nullable and optional parameters correctly ([#402](https://github.com/theEvilReaper/DartPoet/issues/402)) ([2463c0c](https://github.com/theEvilReaper/DartPoet/commit/2463c0cd211942f62abc5b1a36d8c02f96bd2e6b))
+
 ## [2.8.0](https://github.com/theEvilReaper/DartPoet/compare/2.7.0...2.8.0) (2026-10-30)
 
 
